@@ -3458,6 +3458,24 @@
    "unique_id": "aabbccddeeff-tamper_alarm"
   },
   {
+   "class": "DescribedBinarySensor",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": false,
+   "key": "vision_key_tone",
+   "platform": "binary_sensor",
+   "translation_key": "vision_key_tone",
+   "unique_id": "aabbccddeeff-vision_key_tone"
+  },
+  {
+   "class": "DescribedButton",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "refresh_settings",
+   "platform": "button",
+   "translation_key": "refresh_settings",
+   "unique_id": "aabbccddeeff-refresh_vision_settings"
+  },
+  {
    "class": "CounterEvent",
    "device_class": "doorbell",
    "entity_registry_enabled_default": true,
@@ -3467,6 +3485,79 @@
    "key": "doorbell",
    "platform": "event",
    "unique_id": "aabbccddeeff-doorbell"
+  },
+  {
+   "class": "DescribedSelect",
+   "entity_category": "config",
+   "entity_registry_enabled_default": false,
+   "key": "vision_deactivation_interval_control",
+   "options": [
+    "0",
+    "15",
+    "30",
+    "5",
+    "60"
+   ],
+   "platform": "select",
+   "translation_key": "vision_deactivation_interval_control",
+   "unique_id": "aabbccddeeff-vision_deactivation_interval_control"
+  },
+  {
+   "class": "DescribedSelect",
+   "entity_category": "config",
+   "entity_registry_enabled_default": false,
+   "key": "vision_detection_sensitivity_control",
+   "options": [
+    "high",
+    "low",
+    "medium"
+   ],
+   "platform": "select",
+   "translation_key": "vision_detection_sensitivity_control",
+   "unique_id": "aabbccddeeff-vision_detection_sensitivity_control"
+  },
+  {
+   "class": "DescribedSelect",
+   "entity_category": "config",
+   "entity_registry_enabled_default": false,
+   "key": "vision_detection_trigger_control",
+   "options": [
+    "auto",
+    "manual"
+   ],
+   "platform": "select",
+   "translation_key": "vision_detection_trigger_control",
+   "unique_id": "aabbccddeeff-vision_detection_trigger_control"
+  },
+  {
+   "class": "DescribedSelect",
+   "entity_category": "config",
+   "entity_registry_enabled_default": false,
+   "key": "vision_signal_tone_volume_control",
+   "options": [
+    "high",
+    "low",
+    "medium",
+    "mute"
+   ],
+   "platform": "select",
+   "translation_key": "vision_signal_tone_volume_control",
+   "unique_id": "aabbccddeeff-vision_signal_tone_volume_control"
+  },
+  {
+   "class": "DescribedSelect",
+   "entity_category": "config",
+   "entity_registry_enabled_default": false,
+   "key": "vision_voice_volume_control",
+   "options": [
+    "high",
+    "low",
+    "medium",
+    "mute"
+   ],
+   "platform": "select",
+   "translation_key": "vision_voice_volume_control",
+   "unique_id": "aabbccddeeff-vision_voice_volume_control"
   },
   {
    "class": "DescribedSensor",
@@ -3499,6 +3590,149 @@
    "state_class": "measurement",
    "translation_key": "bluetooth_signal",
    "unique_id": "aabbccddeeff-rssi"
+  },
+  {
+   "class": "DescribedSensor",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": false,
+   "key": "vision_backlight_level",
+   "platform": "sensor",
+   "translation_key": "vision_backlight_level",
+   "unique_id": "aabbccddeeff-vision_backlight_level"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": false,
+   "key": "vision_backlight_mode",
+   "options": [
+    "auto",
+    "off",
+    "on"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_backlight_mode",
+   "unique_id": "aabbccddeeff-vision_backlight_mode"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "duration",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_deactivation_interval",
+   "native_unit_of_measurement": "s",
+   "platform": "sensor",
+   "translation_key": "vision_deactivation_interval",
+   "unique_id": "aabbccddeeff-vision_deactivation_interval"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_detection_sensitivity",
+   "options": [
+    "high",
+    "low",
+    "medium"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_detection_sensitivity",
+   "unique_id": "aabbccddeeff-vision_detection_sensitivity"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_detection_trigger",
+   "options": [
+    "auto",
+    "manual",
+    "schedule"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_detection_trigger",
+   "unique_id": "aabbccddeeff-vision_detection_trigger"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "timestamp",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_settings_last_attempt",
+   "platform": "sensor",
+   "translation_key": "vision_settings_last_attempt",
+   "unique_id": "aabbccddeeff-vision_settings_last_attempt"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_settings_status",
+   "options": [
+    "busy",
+    "cancelled",
+    "cleanup_failed",
+    "complete",
+    "invalid_response",
+    "not_read",
+    "partial",
+    "reading",
+    "timeout",
+    "transport_error"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_settings_status",
+   "unique_id": "aabbccddeeff-vision_settings_status"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_signal_tone_volume",
+   "options": [
+    "high",
+    "low",
+    "medium",
+    "mute"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_signal_tone_volume",
+   "unique_id": "aabbccddeeff-vision_signal_tone_volume"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_voice_language",
+   "options": [
+    "english",
+    "german"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_voice_language",
+   "unique_id": "aabbccddeeff-vision_voice_language"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_voice_volume",
+   "options": [
+    "high",
+    "low",
+    "medium",
+    "mute"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_voice_volume",
+   "unique_id": "aabbccddeeff-vision_voice_volume"
   }
  ],
  "keypad_vision_pro": [
@@ -3567,6 +3801,24 @@
    "unique_id": "aabbccddeeff-tamper_alarm"
   },
   {
+   "class": "DescribedBinarySensor",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_key_tone",
+   "platform": "binary_sensor",
+   "translation_key": "vision_key_tone",
+   "unique_id": "aabbccddeeff-vision_key_tone"
+  },
+  {
+   "class": "DescribedButton",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "refresh_settings",
+   "platform": "button",
+   "translation_key": "refresh_settings",
+   "unique_id": "aabbccddeeff-refresh_vision_settings"
+  },
+  {
    "class": "CounterEvent",
    "device_class": "doorbell",
    "entity_registry_enabled_default": true,
@@ -3576,6 +3828,36 @@
    "key": "doorbell",
    "platform": "event",
    "unique_id": "aabbccddeeff-doorbell"
+  },
+  {
+   "class": "DescribedSelect",
+   "entity_category": "config",
+   "entity_registry_enabled_default": false,
+   "key": "vision_signal_tone_volume_control",
+   "options": [
+    "high",
+    "low",
+    "medium",
+    "mute"
+   ],
+   "platform": "select",
+   "translation_key": "vision_signal_tone_volume_control",
+   "unique_id": "aabbccddeeff-vision_signal_tone_volume_control"
+  },
+  {
+   "class": "DescribedSelect",
+   "entity_category": "config",
+   "entity_registry_enabled_default": false,
+   "key": "vision_voice_volume_control",
+   "options": [
+    "high",
+    "low",
+    "medium",
+    "mute"
+   ],
+   "platform": "select",
+   "translation_key": "vision_voice_volume_control",
+   "unique_id": "aabbccddeeff-vision_voice_volume_control"
   },
   {
    "class": "DescribedSensor",
@@ -3617,6 +3899,149 @@
    "state_class": "measurement",
    "translation_key": "bluetooth_signal",
    "unique_id": "aabbccddeeff-rssi"
+  },
+  {
+   "class": "DescribedSensor",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_backlight_level",
+   "platform": "sensor",
+   "translation_key": "vision_backlight_level",
+   "unique_id": "aabbccddeeff-vision_backlight_level"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_backlight_mode",
+   "options": [
+    "auto",
+    "off",
+    "on"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_backlight_mode",
+   "unique_id": "aabbccddeeff-vision_backlight_mode"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "duration",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_deactivation_interval",
+   "native_unit_of_measurement": "s",
+   "platform": "sensor",
+   "translation_key": "vision_deactivation_interval",
+   "unique_id": "aabbccddeeff-vision_deactivation_interval"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_detection_sensitivity",
+   "options": [
+    "high",
+    "low",
+    "medium"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_detection_sensitivity",
+   "unique_id": "aabbccddeeff-vision_detection_sensitivity"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_detection_trigger",
+   "options": [
+    "auto",
+    "manual",
+    "schedule"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_detection_trigger",
+   "unique_id": "aabbccddeeff-vision_detection_trigger"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "timestamp",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_settings_last_attempt",
+   "platform": "sensor",
+   "translation_key": "vision_settings_last_attempt",
+   "unique_id": "aabbccddeeff-vision_settings_last_attempt"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_settings_status",
+   "options": [
+    "busy",
+    "cancelled",
+    "cleanup_failed",
+    "complete",
+    "invalid_response",
+    "not_read",
+    "partial",
+    "reading",
+    "timeout",
+    "transport_error"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_settings_status",
+   "unique_id": "aabbccddeeff-vision_settings_status"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_signal_tone_volume",
+   "options": [
+    "high",
+    "low",
+    "medium",
+    "mute"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_signal_tone_volume",
+   "unique_id": "aabbccddeeff-vision_signal_tone_volume"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_voice_language",
+   "options": [
+    "english",
+    "german"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_voice_language",
+   "unique_id": "aabbccddeeff-vision_voice_language"
+  },
+  {
+   "class": "DescribedSensor",
+   "device_class": "enum",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "vision_voice_volume",
+   "options": [
+    "high",
+    "low",
+    "medium",
+    "mute"
+   ],
+   "platform": "sensor",
+   "translation_key": "vision_voice_volume",
+   "unique_id": "aabbccddeeff-vision_voice_volume"
   }
  ],
  "leak": [

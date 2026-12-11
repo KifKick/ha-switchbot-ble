@@ -11,7 +11,7 @@ Only one exchange runs at a time: callers hold ``lock`` around ``exchange``.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 import contextlib
 import logging
 from uuid import UUID
@@ -24,7 +24,7 @@ from bleak_retry_connector import (
     establish_connection,
 )
 
-from .errors import CharacteristicMissingError
+from .errors import CharacteristicMissingError, OperationError
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -42,6 +42,10 @@ RETRY_ERRORS = (*BLEAK_RETRY_EXCEPTIONS, CharacteristicMissingError)
 type NotificationHook = Callable[[bytes], bool]
 
 
+class ReadCleanupError(OperationError):
+    """The read session could not confirm that its connection was released."""
+
+
 class Connection:
     """GATT connection to one device."""
 
@@ -56,6 +60,9 @@ class Connection:
         self._reply: asyncio.Future[bytes] | None = None
         self._timer: asyncio.TimerHandle | None = None
         self._closing = False
+        self._read_session = False
+        self._read_connect_started = False
+        self._read_cleanup_pending = False
 
     @property
     def name(self) -> str:
@@ -67,8 +74,15 @@ class Connection:
 
     async def ensure_connected(self) -> None:
         """Connect if needed (caller holds ``lock``)."""
+        if self._read_cleanup_pending:
+            if self.connected:
+                raise ReadCleanupError("Previous settings connection still requires cleanup")
+            self._read_cleanup_pending = False
         if self.connected:
             return
+        if self._read_session and self._read_connect_started:
+            raise OperationError("Connection lost during settings read")
+        self._read_connect_started = self._read_session
         _LOGGER.debug("%s: connecting", self.name)
         self._closing = False
         client = await establish_connection(
@@ -78,10 +92,19 @@ class Connection:
             self._on_disconnected,
             use_services_cache=True,
             ble_device_callback=lambda: self.ble_device,
+            **({"max_attempts": 1} if self._read_session else {}),
         )
+        if self._read_session:
+            # Retain the handle even if characteristic discovery or notification
+            # setup fails, so the exclusive read's finally block can close it.
+            self._client = client
         tx = client.services.get_characteristic(TX_UUID)
         rx = client.services.get_characteristic(RX_UUID)
         if tx is None or rx is None:
+            if self._read_session:
+                # The exclusive read owns cleanup; do not clear the cache or
+                # attempt another connection during this bounded workflow.
+                raise CharacteristicMissingError(f"{self.name}: no SwitchBot characteristics")
             _LOGGER.debug("%s: characteristics missing, clearing the cache", self.name)
             await client.clear_cache()
             with contextlib.suppress(*BLEAK_RETRY_EXCEPTIONS):
@@ -104,11 +127,13 @@ class Connection:
             async with asyncio.timeout(timeout):
                 reply = await self._reply
         except BleakDBusError:
-            await asyncio.sleep(DBUS_BACKOFF)
-            await self._close()
+            if not self._read_session:
+                await asyncio.sleep(DBUS_BACKOFF)
+                await self._close()
             raise
         except BLEAK_RETRY_EXCEPTIONS:
-            await self._close()
+            if not self._read_session:
+                await self._close()
             raise
         finally:
             self._reply = None
@@ -126,6 +151,49 @@ class Connection:
         async with self.lock:
             await self._close()
 
+    @contextlib.asynccontextmanager
+    async def exclusive_read(self) -> AsyncIterator[bool]:
+        """Own one idle connection for a manual read; never interrupt other work.
+
+        The caller uses the existing encrypted exchange directly while holding
+        the lock, not request(), which would acquire it again. Connection
+        establishment retains the backend's transient-error handling; the caller
+        bounds the overall read duration.
+        """
+        if self.lock.locked() or self.connected:
+            yield False
+            return
+        # A waiter may already be queued even when Lock.locked() is false.
+        # Do not wait behind it or extend the read's time budget.
+        try:
+            async with asyncio.timeout(0):
+                await self.lock.acquire()
+        except TimeoutError:
+            yield False
+            return
+        try:
+            self._read_session = True
+            self._read_connect_started = False
+            cancelled = False
+            try:
+                yield True
+            except asyncio.CancelledError:
+                cancelled = True
+                raise
+            finally:
+                try:
+                    async with asyncio.timeout(5):
+                        await self._close()
+                except (ReadCleanupError, TimeoutError) as err:
+                    if not cancelled:
+                        raise ReadCleanupError("Settings read disconnect failed") from err
+                    _LOGGER.warning("%s: settings read disconnect failed during cancellation", self.name)
+                finally:
+                    self._read_session = False
+                    self._read_connect_started = False
+        finally:
+            self.lock.release()
+
     # --- internals -----------------------------------------------------------------
 
     def _on_notification(self, _char: object, data: bytearray) -> None:
@@ -138,6 +206,9 @@ class Connection:
             _LOGGER.debug("%s: unsolicited notification %s", self.name, payload.hex())
 
     def _on_disconnected(self, _client: BleakClientWithServiceCache) -> None:
+        # A delayed callback from an old connection must not clear a newer one.
+        if self._client is not _client:
+            return
         if not self._closing:
             _LOGGER.debug("%s: disconnected by the device", self.name)
         self._client = None
@@ -158,10 +229,22 @@ class Connection:
         self._timer = None
         if self.lock.locked():  # an exchange is running, it reschedules
             return
-        asyncio.get_running_loop().create_task(self.disconnect())
+        asyncio.get_running_loop().create_task(self._disconnect_if_idle(self.generation))
+
+    async def _disconnect_if_idle(self, generation: int) -> None:
+        # A timer callback may have queued this task immediately before a new
+        # exchange acquired the lock. Never close that newer session.
+        if self.lock.locked():
+            return
+        async with self.lock:
+            if self._timer is None and generation == self.generation:
+                await self._close()
 
     async def _close(self) -> None:
         self._cancel_timer()
+        if self._read_session or self._read_cleanup_pending:
+            await self._close_read()
+            return
         client, self._client, self._tx = self._client, None, None
         if client is None:
             return
@@ -171,3 +254,24 @@ class Connection:
             await client.disconnect()
         except BLEAK_RETRY_EXCEPTIONS as err:
             _LOGGER.debug("%s: error while disconnecting: %s", self.name, err)
+
+    async def _close_read(self) -> None:
+        """Retain a possibly live client until cleanup can be confirmed.
+
+        In particular a later ordinary request must not open a second
+        connection or reuse an uncertain session after a failed disconnect.
+        """
+        client = self._client
+        if client is None:
+            self._read_cleanup_pending = False
+            return
+        self._read_cleanup_pending = True
+        self._closing = True
+        try:
+            await client.disconnect()
+        except (*BLEAK_RETRY_EXCEPTIONS, OSError) as err:
+            raise ReadCleanupError("Settings read disconnect failed") from err
+        if client.is_connected:
+            raise ReadCleanupError("Settings connection still reports connected")
+        self._client, self._tx = None, None
+        self._read_cleanup_pending = False
