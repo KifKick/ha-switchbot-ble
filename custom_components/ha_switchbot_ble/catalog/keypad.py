@@ -53,7 +53,7 @@ async def read_keypad(device: KeypadBase, first: bool = False) -> dict[str, int]
     """Settings and credential counts; the first read also sets the clock."""
     if first:
         await device.sync_time()
-    await device.get_settings()
+    await device.update()
     return await device.get_credential_counts()
 
 
