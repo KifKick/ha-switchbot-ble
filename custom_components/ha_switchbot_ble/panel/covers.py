@@ -18,6 +18,7 @@ from homeassistant.core import HomeAssistant, callback
 import voluptuous as vol
 
 from ..sbble.devices.covers.cover_base import CoverBase
+from ..sbble.devices.covers.curtain_3_base import Curtain3Base
 from . import WS, entry_command, find_entry
 from .live import LiveSession, live_session, subscribe_live
 
@@ -51,9 +52,9 @@ def _status(entry: ConfigEntry) -> dict[str, Any]:
     device: CoverBase = coordinator.device
     data = device.data
     return {
-        "available": bool(getattr(coordinator, "available", True)),
+        "available": coordinator.available,
         "rssi": device.rssi,
-        "new_auto": getattr(device, "supports_new_auto", lambda: False)(),
+        "new_auto": isinstance(device, Curtain3Base) and device.supports_new_auto(),
         "steps": sorted(device.calibration_steps),
         **{key: data.get(key) for key in STATUS_KEYS},
     }
