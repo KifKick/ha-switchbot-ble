@@ -19,7 +19,6 @@ from bleak.backends.scanner import AdvertisementData
 import pytest
 
 from custom_components.ha_switchbot_ble.sbble import LockStatus, Model, OperationError, parse
-from custom_components.ha_switchbot_ble.sbble.core.const import CLOUD_MODELS
 from custom_components.ha_switchbot_ble.sbble.core.history import record_key
 from custom_components.ha_switchbot_ble.sbble.devices.air.air_purifier_base import parse_purifier
 from custom_components.ha_switchbot_ble.sbble.devices.air.air_purifier_us import AirPurifierUS
@@ -996,10 +995,6 @@ def test_humidifier_unknown_values_do_not_raise() -> None:
     assert data["mode"] is None and data["water_level"] is None
 
 
-def test_cloud_models() -> None:
-    assert CLOUD_MODELS["WoHumi2Plus"] is Model.EVAPORATIVE_HUMIDIFIER
-    assert CLOUD_MODELS["WoWaterDetector"] is Model.LEAK
-
 
 def test_humidifier_settings() -> None:
     dev = _dev(
@@ -1305,7 +1300,6 @@ def test_curtain_track_4_identified_by_product_id() -> None:
     assert data["high_temperature"] is True and data["low_temperature"] is False
     assert data["overheating"] is True and data["battery"] == 60
     assert data["calibration"] is False  # service byte 1 bit 6 is not the flag here
-    assert CLOUD_MODELS["W1100000"] is Model.CURTAIN_TRACK_4
 
 
 def test_curtain_track_4_moving_bit() -> None:
@@ -1792,7 +1786,6 @@ def test_light_neon_lamp() -> None:
     adv = _strip_adv("0010d0b2", "07" "b2" "82" "00" * 9 + "0bb8")
     assert adv.model is Model.NEON_LAMP and adv.name == "RGB Neon Rope Light"
     assert _strip_adv("0110d0b2", "07b282").model is Model.NEON_LAMP  # pair mode
-    assert CLOUD_MODELS["W1102002"] is Model.NEON_LAMP
     dev = _light(NeonLamp, [b"\x01"] * 4, {"brightness": 20})
     assert dev.color_modes == {ColorMode.RGB} and dev.color_temp is None
     assert dev.effect_keys()[:2] == ["christmas", "halloween"]  # 4907 scenes
@@ -1802,12 +1795,6 @@ def test_light_neon_lamp() -> None:
         run(dev.set_color_temp(50, 3000))  # no white tab in the app
     assert _light(NeonLamp, data={"color_mode": 6}).color_mode is ColorMode.RGB
 
-
-def test_light_cloud_models() -> None:
-    assert CLOUD_MODELS["W1102005"] is Model.RGBIC_NEON_WIRE_ROPE_LIGHT
-    assert CLOUD_MODELS["W1102006"] is Model.RGBIC_NEON_ROPE_LIGHT
-    assert CLOUD_MODELS["W1102007"] is Model.PERMANENT_OUTDOOR_LIGHT
-    assert CLOUD_MODELS["W1123000"] is Model.CANDLE_WARMER_LAMP
 
 
 def test_light_advertisements() -> None:
@@ -2207,7 +2194,6 @@ def test_rgbicww_ceiling_advertisement() -> None:
     short = parse_rgbicww_ceiling(None, bytes.fromhex("aabbccddeeff" "01" "9e" "02" "00" "ffff"))
     assert "main_isOn" not in short and "cw" not in short and short["isOn"]
     assert RgbicwwCeilingLight.model is Model.RGBICWW_CEILING_LIGHT
-    assert CLOUD_MODELS["W1162000"] is Model.RGBICWW_CEILING_LIGHT
 
 
 # 570F4A01: [1] bit 7 ring on, [2] ring bri, [3..5] RGB, [6] white on + bri, [7..8] K, [10] mode
