@@ -124,9 +124,6 @@
             "full_lock": {
                 "name": "Glas ioml\u00e1n"
             },
-            "light_sensor": {
-                "name": "Braiteoir solais"
-            },
             "reset_filter_usage": {
                 "name": "Athshocraigh \u00fas\u00e1id scagaire"
             },
@@ -424,9 +421,6 @@
         },
         "device_not_found_error": {
             "message": "N\u00edorbh fh\u00e9idir Switchbot {sensor_type} a aimsi\u00fa leis an seoladh {address}: {reason}"
-        },
-        "device_without_config_entry": {
-            "message": "N\u00edl an ID gl\u00e9is {device_id} bainteach le hiontr\u00e1il chumra\u00edochta."
         },
         "half_lock_from_full_lock": {
             "message": "T\u00e1 an glas faoi ghlas go hioml\u00e1n. D\u00edghlas\u00e1il ar dt\u00fas \u00e9, ansin \u00fas\u00e1id \u201eLeathghlas\u201c."
