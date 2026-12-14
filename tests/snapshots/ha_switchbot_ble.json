@@ -2422,7 +2422,6 @@
    "device_class": "garage",
    "entity_registry_enabled_default": true,
    "platform": "cover",
-   "translation_key": "garage_door",
    "unique_id": "aabbccddeeff"
   },
   {
@@ -8930,6 +8929,15 @@
   }
  ],
  "universal_remote": [
+  {
+   "class": "DescribedBinarySensor",
+   "device_class": "battery_charging",
+   "entity_category": "diagnostic",
+   "entity_registry_enabled_default": true,
+   "key": "battery_charging",
+   "platform": "binary_sensor",
+   "unique_id": "aabbccddeeff-battery_charging"
+  },
   {
    "class": "DescribedSensor",
    "device_class": "battery",

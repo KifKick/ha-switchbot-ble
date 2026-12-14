@@ -141,7 +141,6 @@
  "circulator_fan": [
   "battery",
   "battery_charging",
-  "charging",
   "isOn",
   "mode",
   "nightLight",
@@ -156,7 +155,6 @@
   "battery",
   "battery_charging",
   "beep_enabled",
-  "charging",
   "child_lock",
   "horizontal_recenter",
   "horizontal_swing_angle",
@@ -958,7 +956,6 @@
   "auto_recenter",
   "battery",
   "battery_charging",
-  "charging",
   "child_lock",
   "display",
   "horizontal_oscillation",
@@ -992,7 +989,7 @@
  ],
  "universal_remote": [
   "battery",
-  "charging"
+  "battery_charging"
  ],
  "weather_station": [
   "battery",
