@@ -184,7 +184,7 @@ class RgbicwwCeilingLight(RgbicLightBase):
     # white -----------------------------------------------------------------------------
 
     async def set_main_brightness(self, brightness: int) -> None:
-        """White brightness; assumed to switch the white light on (?)."""
+        """White brightness; switches an off white light on (firmware V0.8, 2026-12-14)."""
         _validate_brightness(brightness)
         await self._send(f"{HEADER}09{brightness:02X}",
                                 {"main_isOn": True, "main_brightness": brightness})
