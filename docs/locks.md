@@ -2,7 +2,7 @@
 
 Products: Lock (first generation), Lock Lite, Lock Pro, Lock Pro (Wi-Fi), Lock Ultra, Lock Ultra Max, Lock Vision, Lock Vision Pro.
 
-Source: the SwitchBot app 10.10 and the devices. Tested on a real Lock Ultra (2026-11-23: status, settings, history, lock / unlock); the half-lock buttons on a friend's Lock Ultra (2026-12-01). The other models only on mocks. **(?)** marks items that are not proven.
+Source: the SwitchBot app 10.10 and the devices. Tested on a real Lock Ultra (2026-11-23: status, settings, history, lock / unlock); the half-lock buttons on another user's Lock Ultra (2026-12-01). The other models only on mocks. **(?)** marks items that are not proven.
 
 **Our code:**
 - Library: `sbble/devices/locks/` (`lock_base.py`: advertisements, status, lock / unlock, calibration frames; `lock_extended.py`: settings, timers, history of Lock Pro and the Lock 2 family; `lock2.py`: Lock Ultra / Ultra Max; one module per model; `lock_history.py` with `core/history.py`).

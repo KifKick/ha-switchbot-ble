@@ -1,9 +1,8 @@
 /**
  * Calibration step machines.
  *
- * They follow the SwitchBot app 10.10: Lock Ultra / Ultra Max
- * (docs/lock2-calibration.md), Lock Pro (docs/lockpro-calibration.md), Lock and
- * Lock Lite (docs/lock-calibration.md). The backend (panel/locks.py) exposes only
+ * They follow the SwitchBot app 10.10: Lock Ultra / Ultra Max, Lock Pro, Lock and
+ * Lock Lite (docs/locks.md, section 6). The backend (panel/locks.py) exposes only
  * primitive actions and a live status stream.
  */
 
