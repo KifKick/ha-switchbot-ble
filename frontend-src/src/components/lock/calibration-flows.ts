@@ -32,20 +32,14 @@ export const CLOSE_TIMEOUT = 20000; // app: lock after the calibration, magnet t
 
 export type Mode = "auto" | "manual" | "half" | "door" | "pro" | "lock1" | "lite";
 
-/** Calibratable lock models: the panel gets the library's model names (sbble Model). */
+/** Calibratable lock models: their catalog type (the device's ``type``). */
 export type LockKind = "lock" | "lock_lite" | "lock_pro" | "lock_ultra" | "lock_ultra_max";
 
-const KINDS: Record<string, LockKind> = {
-  WoLock: "lock",
-  "Lock Lite": "lock_lite",
-  WoLockPro: "lock_pro",
-  "Lock Ultra": "lock_ultra",
-  "Lock Ultra Max": "lock_ultra_max",
-};
+const KINDS = new Set<string>(["lock", "lock_lite", "lock_pro", "lock_ultra", "lock_ultra_max"]);
 
-/** The model a lock entry reports (``WoLockPro``, ``Lock Ultra Max`` …) as our kind. */
-export function lockKind(model: string): LockKind {
-  return KINDS[model] ?? (Object.values(KINDS).includes(model as LockKind) ? (model as LockKind) : "lock_ultra");
+/** The device's catalog type as a calibratable lock; null for any other type. */
+export function lockKind(type: string): LockKind | null {
+  return KINDS.has(type) ? (type as LockKind) : null;
 }
 
 /** Lock (gen 1) status latch_type: 2 = the lock found a latch */

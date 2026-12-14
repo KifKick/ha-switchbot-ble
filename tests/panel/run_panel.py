@@ -1035,7 +1035,7 @@ async def main(out: Path) -> int:
         # ------------------------------------------- sensor stored in the sensor
         await open_device(p, "e1")
         title = await p.locator("#p .main-title").inner_text()
-        check(title == "Thermo 0954", f"title is the device name ({title})", failures)
+        check(title == "Thermo Salon", f"title is the device name ({title})", failures)
         await shot(p, "02_sensor_overview")
         await tab(p, "correction")
         await p.wait_for_timeout(300)
