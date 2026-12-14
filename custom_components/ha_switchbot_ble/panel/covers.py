@@ -17,6 +17,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 import voluptuous as vol
 
+from ..sbble.core.errors import OperationError
 from ..sbble.devices.covers.cover_base import CoverBase
 from . import WS, entry_command, find_entry
 from .live import LiveSession, live_session, subscribe_live
@@ -102,7 +103,11 @@ async def ws_action(hass: HomeAssistant, entry: ConfigEntry, msg: dict) -> dict:
             await device.calibration_poll()
         elif action is not None:
             _LOGGER.info("%s: calibration step %s %s", entry.title, action, msg.get("value", ""))
-            ok = await device.calibration_command(action, msg.get("value"))
+            try:
+                await device.calibration_command(action, msg.get("value"))
+            except OperationError as err:
+                _LOGGER.info("%s: %s", entry.title, err)
+                ok = False
             if ok and action in STARTS:
                 session.started = True
             elif action in ENDS:
