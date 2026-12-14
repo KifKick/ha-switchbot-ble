@@ -380,3 +380,38 @@ def test_operation_error_with_key_gets_its_own_translation() -> None:
     for lang in ("en", "pl"):
         exceptions = json.loads((root / f"{lang}.json").read_text())["exceptions"]
         assert exceptions["half_lock_from_full_lock"]["message"]
+
+
+@pytest.mark.parametrize(
+    ("connectable", "entries", "expected"),
+    [
+        (True, [("switch", "config", False)], True),
+        (True, [("number", "config", True), ("button", "config", False)], False),
+        (True, [("sensor", None, False)], False),
+        (False, [("switch", "config", False)], False),
+    ],
+)
+def test_periodic_settings_read_needs_a_path_and_an_enabled_setting(
+    connectable, entries, expected
+) -> None:
+    from homeassistant.const import EntityCategory
+
+    from custom_components.ha_switchbot_ble import coordinator as coord
+
+    fake = SimpleNamespace(
+        hass=MagicMock(), device_name="Test",
+        ble_device=SimpleNamespace(address="AA:BB:CC:DD:EE:FF"),
+        config_entry=SimpleNamespace(entry_id="e1"),
+    )
+    registry = [
+        SimpleNamespace(domain=domain, disabled=disabled,
+                        entity_category=EntityCategory(category) if category else None)
+        for domain, category, disabled in entries
+    ]
+    with (
+        patch.object(coord.bluetooth, "async_ble_device_from_address",
+                     return_value=object() if connectable else None),
+        patch.object(coord.er, "async_get"),
+        patch.object(coord.er, "async_entries_for_config_entry", return_value=registry),
+    ):
+        assert coord.SwitchbotDataUpdateCoordinator._settings_wanted(fake) is expected
