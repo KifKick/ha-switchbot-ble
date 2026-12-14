@@ -63,7 +63,7 @@ export class SbLightCard extends SbElement {
 
   /** The white main light next to the colour ring (RGBICWW Ceiling Light). */
   private get _main() {
-    return this._find("main_light");
+    return this._find("ring") ? this._find("main_light") : undefined;
   }
 
   /** Ceiling Light (Pro): the night light switch. */
