@@ -1,7 +1,7 @@
 """Locks. Lock Pro / Ultra / Ultra Max get the extended status, settings and history.
 
 Commands and bit layouts come from the SwitchBot app (see sbble/devices/locks/ and
-docs/lock2-calibration.md).
+docs/locks.md).
 """
 
 from __future__ import annotations

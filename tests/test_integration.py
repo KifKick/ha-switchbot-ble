@@ -293,7 +293,7 @@ def test_lock_calibration_actions_track_the_wizard() -> None:
 
 
 def test_classic_lock_calibration_frames() -> None:
-    """Lock (gen 1): the wizard's actions send the app's frames (docs/lock-calibration.md);
+    """Lock (gen 1): the wizard's actions send the app's frames (docs/locks.md);
     the status carries the knob angle and the latch type."""
     import asyncio
     import inspect

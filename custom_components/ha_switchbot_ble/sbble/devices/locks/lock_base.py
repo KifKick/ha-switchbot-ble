@@ -34,7 +34,7 @@ LOCK, UNLOCK, UNLOCK_KEEP_LATCH, HALF_LOCK = 0x00, 0x80, 0xA0, 0x08
 
 REST_STATUSES = frozenset({LockStatus.LOCKED, LockStatus.UNLOCKED, LockStatus.NOT_FULLY_LOCKED})
 
-# calibration step -> 570f4e payload; docs/lock*-calibration.md
+# calibration step -> 570f4e payload; docs/locks.md
 CALIBRATION: dict[str, str] = {
     "start": "030100c0",  # enter calibration
     "set_lock_position": "0304008000",  # record the locked position
@@ -49,7 +49,7 @@ CALIBRATION: dict[str, str] = {
     "recover": "030600",  # cancel and restore the previous calibration
 }
 
-# Lock (gen 1) / Lock Lite (docs/lock-calibration.md)
+# Lock (gen 1) / Lock Lite (docs/locks.md)
 CLASSIC_CALIBRATION: dict[str, str] = {
     step: CALIBRATION[step]
     for step in ("start", "set_lock_position_door_closed", "set_door_open", "test_unlock",

@@ -1,7 +1,6 @@
 """Lock calibration (Lock, Lock Lite, Lock Pro, Ultra, Ultra Max).
 
-The panel runs the app's step machine (docs/lock-calibration.md,
-lock2-calibration.md, lockpro-calibration.md); this side offers the primitives. While the panel
+The panel runs the app's step machine (docs/locks.md); this side offers the primitives. While the panel
 watches a lock it is polled every POLL_INTERVAL s, which keeps the link up;
 when the panel goes away mid-calibration the lock gets ``recover``, so it keeps
 its previous calibration (a Lock Ultra Max in half-lock calibration gets

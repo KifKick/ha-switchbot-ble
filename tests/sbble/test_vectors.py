@@ -307,7 +307,7 @@ def test_drive_force_old_firmware() -> None:
 
 
 EXPECTED_CALIBRATION = {
-    # payloads as the app sends them (docs/lock2-calibration.md)
+    # payloads as the app sends them (docs/locks.md)
     "start": "570f4e030100c0",
     "set_lock_position": "570f4e0304008000",
     "set_lock_position_door_closed": "570f4e030400c000",
@@ -349,7 +349,7 @@ def test_calibration_rejects_other_models() -> None:
 
 
 def test_classic_calibration_frames() -> None:
-    # payloads as the app sends them (docs/lock-calibration.md)
+    # payloads as the app sends them (docs/locks.md)
     expected = {
         "start": "030100c0",  # enter calibration
         "set_lock_position_door_closed": "030400c000",  # locked position, door closed
