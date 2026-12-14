@@ -431,9 +431,6 @@
         "operation_error": {
             "message": "Tharla earr\u00e1id agus an gn\u00edomh seo \u00e1 dh\u00e9anamh: {error}"
         },
-        "set_fan_state_failed": {
-            "message": "Theip ar an ord\u00fa a sheoladh chuig an fean."
-        },
         "value_error": {
             "message": "Theip ar thos\u00fa gl\u00e9as Switchbot mar gheall ar pharaim\u00e9adair chumra\u00edochta m\u00edchearta: {error}"
         }

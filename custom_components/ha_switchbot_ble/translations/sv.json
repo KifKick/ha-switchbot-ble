@@ -433,9 +433,6 @@
         "operation_error": {
             "message": "Ett fel uppstod n\u00e4r \u00e5tg\u00e4rden utf\u00f6rdes: {error}"
         },
-        "set_fan_state_failed": {
-            "message": "Det gick inte att skicka kommandot till fl\u00e4kten."
-        },
         "value_error": {
             "message": "Initieringen av Switchbot-enheten misslyckades p\u00e5 grund av felaktiga konfigurationsparametrar: {error}"
         }

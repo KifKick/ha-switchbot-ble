@@ -433,9 +433,6 @@
         "operation_error": {
             "message": "\u57f7\u884c\u64cd\u4f5c\u6642\u767c\u751f\u932f\u8aa4\uff1a{error}"
         },
-        "set_fan_state_failed": {
-            "message": "\u7121\u6cd5\u5c07\u6307\u4ee4\u50b3\u9001\u81f3\u98a8\u6247\u3002"
-        },
         "value_error": {
             "message": "\u7531\u65bc\u8a2d\u5b9a\u53c3\u6578\u4e0d\u6b63\u78ba\uff0cSwitchbot \u88dd\u7f6e\u521d\u59cb\u5316\u5931\u6557\uff1a{error}"
         }

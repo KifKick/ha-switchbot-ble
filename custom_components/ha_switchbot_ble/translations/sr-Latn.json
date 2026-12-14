@@ -433,9 +433,6 @@
         "operation_error": {
             "message": "Do\u0161lo je do gre\u0161ke prilikom izvr\u0161avanja radnje: {error}"
         },
-        "set_fan_state_failed": {
-            "message": "Slanje komande ventilatoru nije uspelo."
-        },
         "value_error": {
             "message": "Inicijalizacija SwitchBot ure\u0111aja nije uspela zbog neta\u010dnih parametara konfiguracije: {error}"
         }

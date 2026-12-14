@@ -433,9 +433,6 @@
         "operation_error": {
             "message": "Pri vykon\u00e1van\u00ed akcie sa vyskytla chyba: {error}"
         },
-        "set_fan_state_failed": {
-            "message": "Nepodarilo sa odosla\u0165 pr\u00edkaz ventil\u00e1toru."
-        },
         "value_error": {
             "message": "Inicializ\u00e1cia zariadenia Switchbot zlyhala z d\u00f4vodu nespr\u00e1vnych konfigura\u010dn\u00fdch parametrov: {error}"
         }

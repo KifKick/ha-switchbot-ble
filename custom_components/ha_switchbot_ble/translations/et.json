@@ -401,9 +401,6 @@
         "operation_error": {
             "message": "Toimingu tegemisel ilmnes t\u00f5rge: {error}"
         },
-        "set_fan_state_failed": {
-            "message": "K\u00e4su ventilaatorile saatmine nurjus."
-        },
         "value_error": {
             "message": "Switchboti seadme l\u00e4htestamine nurjus valede konfiguratsiooniparameetrite t\u00f5ttu: {error}"
         }

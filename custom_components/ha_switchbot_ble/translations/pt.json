@@ -433,9 +433,6 @@
         "operation_error": {
             "message": "Ocorreu um erro ao executar a a\u00e7\u00e3o: {error}"
         },
-        "set_fan_state_failed": {
-            "message": "N\u00e3o foi poss\u00edvel enviar o comando para a ventoinha."
-        },
         "value_error": {
             "message": "A inicializa\u00e7\u00e3o do dispositivo Switchbot falhou devido a par\u00e2metros de configura\u00e7\u00e3o incorretos: {error}"
         }

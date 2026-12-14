@@ -433,9 +433,6 @@
         "operation_error": {
             "message": "Hiba t\u00f6rt\u00e9nt a m\u0171velet v\u00e9grehajt\u00e1sa k\u00f6zben: {error}"
         },
-        "set_fan_state_failed": {
-            "message": "Nem siker\u00fclt elk\u00fcldeni a parancsot a ventil\u00e1tornak."
-        },
         "value_error": {
             "message": "A Switchbot eszk\u00f6z inicializ\u00e1l\u00e1sa sikertelen volt a hib\u00e1s konfigur\u00e1ci\u00f3s param\u00e9terek miatt: {error}"
         }

@@ -433,9 +433,6 @@
         "operation_error": {
             "message": "Atliekant veiksm\u0105 \u012fvyko klaida: {error}"
         },
-        "set_fan_state_failed": {
-            "message": "Nepavyko i\u0161si\u0173sti komandos ventiliatoriui."
-        },
         "value_error": {
             "message": "Switchbot \u012frenginio inicijavimas nepavyko d\u0117l neteising\u0173 konfig\u016bracijos parametr\u0173: {error}"
         }
