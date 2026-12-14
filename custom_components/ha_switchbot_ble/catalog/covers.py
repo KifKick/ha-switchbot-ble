@@ -22,6 +22,7 @@ from ..cover import (
 from ..entity import ButtonDesc, SelectDesc
 from ..sbble import Model as M
 from ..sbble.devices.covers import blind_tilt, curtain_3_base, roller_shade
+from ..sbble.devices.covers.cover_base import CHARGE_STATUS
 from ..select import RestoredSelect
 from .base import (
     CONFIG,
@@ -64,7 +65,7 @@ ALLOW_CONNECT = binary("allow_connect", on=False)
 # --- Curtain 3 / Curtain Track 4 ----------------------------------------------
 
 CURTAINS = (
-    *charge_entities(curtain_3_base.CHARGE_STATUS),
+    *charge_entities(CHARGE_STATUS),
     setting_select("motion_mode", curtain_3_base.MOTION_MODES.values(),
                    lambda d, v: d.set_motion_mode(v)),
     setting_switch("touch_and_go", lambda d, v: d.set_touch_and_go(v)),
@@ -86,7 +87,7 @@ TRACK_4 = (  # no positioning magnet
 # --- Roller Shade ---------------------------------------------------------------
 
 ROLLER = (
-    *charge_entities(roller_shade.CHARGE_STATUS),
+    *charge_entities(CHARGE_STATUS),
     # not stored on the shade: the mode of every move (the app's page switch)
     SelectDesc(key="motor_mode", translation_key="motor_mode", entity_category=CONFIG,
                add="always", options=list(roller_shade.MOTOR_MODES.values()),
@@ -106,7 +107,7 @@ ROLLER = (
 # --- Blind Tilt -----------------------------------------------------------------
 
 BLIND = (
-    *charge_entities(blind_tilt.CHARGE_STATUS),
+    *charge_entities(CHARGE_STATUS),
     setting_select("motor_mode", blind_tilt.MOTOR_MODES.values(),
                    lambda d, v: d.set_motor_mode(v)),
     STUCK,
