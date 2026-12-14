@@ -11,7 +11,7 @@ from typing import Any
 
 from ...core.advertisement import device
 from ...core.const import Model
-from ...core.device import Device
+from ...core.device import OK, Device
 
 COMMAND = "570f4381"
 AUTO_LEVEL = 128
@@ -57,7 +57,7 @@ class Humidifier(Device):
         return f"{COMMAND}01{'01' if on else '00'}{level:02X}FFFFFFFF"
 
     async def _send(self, command: str, updates: dict[str, Any]) -> None:
-        await self.command(command, "humidifier command", ok={0x01})
+        await self.command(command, "humidifier command", ok=OK)
         self.merge(updates)
 
     async def turn_on(self) -> None:

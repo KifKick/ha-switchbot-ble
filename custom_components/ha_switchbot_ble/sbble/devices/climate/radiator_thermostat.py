@@ -12,7 +12,7 @@ from typing import Any
 
 from ...core.advertisement import device
 from ...core.const import Model
-from ...core.device import EncryptedDevice
+from ...core.device import OK, EncryptedDevice
 from ...core.errors import OperationError
 from ..air.air_base import Operated
 
@@ -235,7 +235,7 @@ class RadiatorThermostat(Operated, EncryptedDevice):
             await self.turn_off()
             return
         if self.is_on() is False:
-            await self.command("570101", "turning on", ok={0x01})
+            await self.command("570101", "turning on", ok=OK)
         # like the app: resume the previous mode (comfort when unknown)
         mode = self.preset_mode
         if mode not in ACTIVE_MODES:  # off (knob "OF") or unknown

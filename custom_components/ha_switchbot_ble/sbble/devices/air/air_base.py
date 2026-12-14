@@ -35,7 +35,7 @@ class Operated:
 
     async def operate(self, command: bytes | str, what: str) -> None:
         """Send an operation (answered with 01), then read the state again."""
-        await self.command(command, what, ok={0x01})  # type: ignore[attr-defined]
+        await self.command(command, what, ok=OK)  # type: ignore[attr-defined]
         await self.update_quietly()  # type: ignore[attr-defined]
 
     async def setting(self, command: bytes | str, what: str, updates: dict[str, Any] | None = None
