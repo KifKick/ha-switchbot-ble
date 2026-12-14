@@ -31,7 +31,6 @@ from ..light import (
 )
 from ..sbble import Model as M
 from ..sbble.devices.lights.ceiling_light_base import (
-    POWER_ON_STATES as CEILING_POWER_ON_STATES,
     TIMER_MAX_MINUTES as CEILING_TIMER_MAX_MINUTES,
     CeilingLightBase,
 )
@@ -161,7 +160,7 @@ CEILING = (
     setting_number("off_timer", 0, CEILING_TIMER_MAX_MINUTES,
                    lambda d, v: d.set_off_timer(int(v)), unit=UnitOfTime.MINUTES,
                    entity_category=None, entity_registry_enabled_default=False),
-    setting_select("power_on_state", CEILING_POWER_ON_STATES.values(),
+    setting_select("power_on_state", POWER_ON_STATES.values(),
                    lambda d, v: d.set_power_on_state(v), entity_registry_enabled_default=False),
     refresh_button("-refresh_settings", lambda d: d.read_settings()),
 )
@@ -179,7 +178,7 @@ RGBICWW_CEILING = (
                    unit=PERCENTAGE, device_class=None, mode=NumberMode.SLIDER,
                    value_fn=lambda _d, v: _percent(v)),
     # the advertisement's timer flag; the timer itself is not offered (its
-    # action codes are not in the APK)
+    # action codes are not known)
     binary("timer_running", on=False),
     refresh_button("-refresh_settings", lambda d: d.read_settings()),
 )
