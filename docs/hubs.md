@@ -7,7 +7,7 @@ Products:
 - Hub Mini (`WoLinkMini`, model `m` / pair mode `M`), the original Hub (`l` / `L`) and Hub Plus (`p` / `P`): pair-mode flag only, see section 5;
 - AI Hub and the coming Hub 4 (model id 1213000): section 5.
 
-Analysis of 2026-12-13. Source: the SwitchBot app 10.12, both its native code and the device panels it downloads (Hub 2, Hub 3, Hub Mini Matter). Nothing was tested on a device; the owner has no hub. **(?)** marks items that are not proven.
+Analysis of 2026-12-13, implementation 2026-12-20. Source: the SwitchBot app 10.12, both its native code and the device panels it downloads (Hub 2, Hub 3, Hub Mini Matter). Nothing was tested on a device; the owner has no hub. **(?)** marks items that are not proven.
 
 Out of scope and only named here: Wi-Fi set-up and scanning, firmware updates (including the automatic-update window), Matter pairing and status, factory reset, cloud-only features (scenes on the touch buttons, IR remotes sent through the cloud, Hub 3 alarm clocks, Hub 3 lock binding, Hub 4 AI voice).
 
@@ -26,22 +26,27 @@ Out of scope and only named here: Wi-Fi set-up and scanning, firmware updates (i
 
 ## Summary: our code against the app
 
-### Bugs
-1. **The sensor-cable flag is ignored (Hub 2, Hub Mini Matter).** Their temperature / humidity sensor sits in the USB cable. Manufacturer data `[12]` bit 5 set means the sensor is not connected; the app then shows `--`. We publish whatever bytes 13-15 hold (and drop them only when all three are zero).
-2. **Hub 3 sensor-error flag is ignored.** Same bit (`[12]` bit 5) on Hub 3 means a sensor error; the app hides the readings. We publish them.
-3. **Hub 3 light level mask.** The app takes `[12] & 0x1F` and caps it at 10. We take `[12] & 0x0F`, so 16-21 become 0-5 instead of 10.
-4. **Hub 3 motion.** We read motion from `[16]` bit 7. The app reads nothing past byte 15 on Hub 3 and has no motion value in the advertisement. **(?)** Keep it only if a real Hub 3 confirms it.
+Status of 2026-12-20: everything below was built from the app and tested only with mocks and the panel demo; no hub was available. The settings are beta.
 
-### Mismatches (probably harmless)
-- Light level to lux uses our own table; the app shows only the level (1-21 on Hub 2, 1-10 on Hub 3).
-- The all-zero placeholder check also drops a real 0.0 °C / 0 % reading.
-- `hub2` is declared connectable, but nothing is ever sent to it.
+### Fixed
+1. **Sensor-cable flag (Hub 2, Hub Mini Matter)** and **sensor-error flag (Hub 3)**, `[12]` bit 5: temperature and humidity are unknown while it is set, and a diagnostic problem sensor shows it. With the flag, a real 0.0 °C / 0 % reading is no longer dropped.
+2. **Hub 3 light level**: `[12] & 0x1F`, capped at 10, as in the app.
 
-### Missing (all possible over BLE)
-- Advertisement: temperature unit shown on the hub, temperature and humidity alert state (Hub 2, Hub Mini Matter, Hub 3), encryption flag.
-- Hub 2: display and light settings, touch-button backlight control, panel brightness, rounded values, what the screen shows (own reading / clock), temperature unit, sensor calibration, do-not-disturb, clock sync, alert thresholds with sound / light, silencing an active alert, sending IR buttons stored on the hub (section 4).
-- Hub Mini Matter: status light, temperature unit, calibration, alerts, do-not-disturb, clock sync.
-- Hub 3: screen and button brightness, auto brightness, key sound, standby screen, wake on approach and its sensitivity, auto dim, dim in the dark, 12-hour clock and time style, language, temperature and humidity units, calibration, alerts, do-not-disturb.
+### Kept on purpose
+- **Hub 3 motion** (`[16]` bit 7): the app reads nothing past byte 15 **(?)**. It has been in the integration since its first release; it stays until a real Hub 3 confirms or refutes it.
+- Light level to lux uses our own table; the app shows only the level.
+
+### Added
+- Advertisement: temperature and humidity alert states, the unit shown on the hub, the encryption flag.
+- Hub 2 and Hub Mini Matter: the settings of section 2 / 3 (section 6 lists them), with encryption on newer firmware.
+- Hub 3: the settings of section 3 except the alerts.
+
+### Not done
+- Alert settings are read only (which value alerts inside / outside the range, and the sound / light values, are open: section 8).
+- Hub 3 alerts (`570F7203`): the app reads them only through the cloud **(?)**.
+- Screen source "another meter" on Hub 2 (needs the other meter's MAC): shown, chosen in the app.
+- IR buttons stored on Hub 2 (section 4): need the remote list with key maps from the SwitchBot account; proposal pending.
+- Out of scope: Wi-Fi, firmware updates and the update window, Matter, reset, cloud-only features, Hub 3 button and dial programming, the other hubs (section 5).
 
 ## 1. Advertisement
 
@@ -135,7 +140,7 @@ Plain frames. Settings read `570F7301`, writes `570F7202…`:
 | `[6]` bit 7 | `570F720204 {bit 7 on + type} FF` | standby screen on; type in bits 0–1: 1 home, 2 clock (3 is a Hub 4 face) |
 | `[7]` | `570F720204 FF {s}` | standby after 30 / 60 / 90 / 120 s |
 | `[8]` == 1 | `570F720205 {00|01} FF` | wake when someone approaches |
-| `[9] & 0x0F` | `570F720205 FF {0x80 + level}` | detection sensitivity (levels **(?)**) |
+| `[9] & 0x0F` | `570F720205 FF {0x80 + level}` | detection sensitivity: 1 low, 2 medium, 3 high (the app's slider, 2 by default) |
 | `[10]` | `570F720206 {s} FF` | auto dim after 15 / 30 / 60 / 120 s, 0 = never |
 | `[11]` == 1 | `570F720206 FF {00|01}` | dim the screen in the dark |
 
@@ -172,6 +177,8 @@ A Hub 2 can keep IR remotes in its own flash, so that the app can send their but
 - **Hub 4 (model id 1213000, not on sale yet):** the Hub 3 advertisement and settings, always encrypted, plus microphone `570F720208 {00 on|01 off}` and voice volume `570F720209 {1|2|3} A6B2C1`; the settings reply then has `[12]` volume and `[13]` == 0 voice on.
 
 ## 6. What ha_switchbot_ble does
+
+All settings are read after start-up and every 6 h (and with the refresh button). Writes are beta: built from the app, not tested on a hub.
 
 | Feature | Source | Entity | Notes |
 |---|---|---|---|
