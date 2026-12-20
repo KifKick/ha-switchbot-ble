@@ -33,7 +33,7 @@ async def main(out: Path, only: list[str] | None = None) -> int:
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()
 
-        async def page_for(lang: str = "pl", dark: bool = False, width: int = 900):
+        async def page_for(lang: str = "en", dark: bool = False, width: int = 900):
             page = await browser.new_page(viewport={"width": width, "height": 1000})
             page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
             page.on("console", lambda m: m.type == "error" and errors.append(m.text))
@@ -185,7 +185,7 @@ async def main(out: Path, only: list[str] | None = None) -> int:
             # scenes: Strip Light 3 list and names
             await open_device(page, "demo_striplight3")
             labels = await page.locator(f"{card} select option").evaluate_all("els => els.map(e => e.textContent)")
-            check(labels[1] == "Boże Narodzenie" and len(labels) == 17, f"scenes labelled in Polish ({labels[:3]})", failures)
+            check(labels[1] == "Christmas" and len(labels) == 17, f"scenes labelled ({labels[:3]})", failures)
             await back(page)
             await ceiling_demos(page, theme)
 
@@ -195,9 +195,9 @@ async def main(out: Path, only: list[str] | None = None) -> int:
             card = "#p sb-light-card"
             await open_device(page, "demo_bulb")
             labels = await page.locator(f"{card} select option").evaluate_all("els => els.map(e => e.textContent)")
-            check(labels[1:] == ["Tęcza · Rozjaśnianie", "Preset 1 · Oddychanie, Błysk",
-                                 "Preset 2 · Rozjaśnianie, Ściemnianie", "Pętla"],
-                  f"bulb presets with their modes, Polish ({labels})", failures)
+            check(labels[1:] == ["Rainbow · Fade in", "Preset 1 · Breath, Flash",
+                                 "Preset 2 · Fade in, Fade out", "Loop"],
+                  f"bulb presets with their modes ({labels})", failures)
             check(await page.locator(f"{card} input.kelvin").count() == 1, "bulb: colour temperature slider", failures)
             for eid in ("select.bulb_demo_power_on_state", "number.bulb_demo_off_timer",
                         "sensor.bulb_demo_usage_day_time", "sensor.bulb_demo_usage_day_energy"):
@@ -230,8 +230,8 @@ async def main(out: Path, only: list[str] | None = None) -> int:
             card = "#p sb-light-card"
             await open_device(page, "demo_ceiling")
             labels = await page.locator(f"{card} select option").evaluate_all("els => els.map(e => e.textContent)")
-            check(labels[1:] == ["Pełne światło", "Północ", "Zasypianie", "Czytanie", "Odpoczynek", "Posiłek"],
-                  f"ceiling scenes in app order, Polish ({labels})", failures)
+            check(labels[1:] == ["Full light", "Midnight", "Sleeping", "Reading", "Leisure", "Dining"],
+                  f"ceiling scenes in app order ({labels})", failures)
             check(await page.locator(f"{card} input.kelvin").count() == 1, "ceiling: colour temperature slider", failures)
             await page.locator(f"{card} select").select_option("leisure")
             await page.wait_for_timeout(400)
@@ -515,7 +515,7 @@ async def main(out: Path, only: list[str] | None = None) -> int:
             check(await page.locator("#p sb-keypad-status .key").count() == 12,
                   f"{theme}: Vision art has the 4 x 3 keys", failures)
             text = await page.locator("#p sb-keypad-status .list").inner_text()
-            check("rozpoznawania" in text.lower() or "recognition" in text.lower(),
+            check("recognition" in text.lower(),
                   f"{theme}: frequent wake-ups row ({text!r})", failures)
             await shot(page, f"50_{theme}_vision_overview")
             await tab(page, "passcodes")
@@ -539,7 +539,7 @@ async def main(out: Path, only: list[str] | None = None) -> int:
             found = page.locator(f'{C} .item[data-index="4"] .supporting')
             text = (await found.inner_text()).lower() if await found.count() else ""
             check(await page.locator(f"{C} .item").count() == before + 1
-                  and "always" not in text and "zawsze" not in text and text,
+                  and "always" not in text and text,
                   f"{theme}: check keypad lists the app's passcode, validity unknown ({text!r})", failures)
             await page.locator('#p [data-act="new"]').click()
             options = await page.locator('#p [data-f="type"] option').evaluate_all("o => o.map(x => x.value)")
@@ -561,7 +561,7 @@ async def main(out: Path, only: list[str] | None = None) -> int:
             await page.locator(f'{S} [data-act="schedule-use"]').click()
             await page.locator("#p sb-keypad-view .alert.success").wait_for(timeout=5000)
             head = (await page.locator(f"{S} .intro .headline").inner_text()).lower()
-            check("według" in head or "follows" in head, f"{theme}: schedule in use after save ({head!r})", failures)
+            check("follows" in head, f"{theme}: schedule in use after save ({head!r})", failures)
             check(await page.locator(f"{S} .period").count() == 3, f"{theme}: three periods saved", failures)
             await shot(page, f"54_{theme}_vision_schedule")
             await tab(page, "biometrics")
@@ -602,8 +602,7 @@ async def main(out: Path, only: list[str] | None = None) -> int:
             rows = await page.locator("#p sb-history .item").count()
             check(rows == 7, f"{theme}: Vision demo history rows ({rows})", failures)
             sources = await page.locator("#p sb-history .supporting").all_inner_texts()
-            check(any("twarz" in t or "face" in t for t in sources)
-                  and any("dzwonek" in t or "doorbell" in t for t in sources),
+            check(any("face" in t for t in sources) and any("doorbell" in t for t in sources),
                   f"{theme}: face and doorbell sources ({sources})", failures)
             await shot(page, f"53_{theme}_vision_history")
             await back(page)
@@ -623,7 +622,7 @@ async def main(out: Path, only: list[str] | None = None) -> int:
             await page.wait_for_timeout(300)
             S = "#p sb-keypad-schedule"
             head = (await page.locator(f"{S} .intro .headline").inner_text()).lower()
-            check(("według" in head or "follows" in head) and await page.locator(f"{S} .period").count() == 1,
+            check("follows" in head and await page.locator(f"{S} .period").count() == 1,
                   f"{theme}: Pro schedule in use with one period ({head!r})", failures)
             await tab(page, "biometrics")
             await page.wait_for_timeout(200)
@@ -641,7 +640,7 @@ async def main(out: Path, only: list[str] | None = None) -> int:
             await palm.locator('.wizard[data-phase="enroll"]').wait_for(timeout=5000)
             await page.wait_for_timeout(1600)
             hint = await palm.locator('[data-f="enroll-text"]').inner_text()
-            check("dłoń" in hint.lower() or "palm" in hint.lower(), f"{theme}: palm enrollment hint ({hint!r})", failures)
+            check("palm" in hint.lower(), f"{theme}: palm enrollment hint ({hint!r})", failures)
             await shot(page, f"60_{theme}_vision_pro_palm_enroll")
             await palm.locator('.wizard[data-phase="name"]').wait_for(timeout=10000)
             await palm.locator('[data-f="name"]').fill("Guest palm")
@@ -651,7 +650,7 @@ async def main(out: Path, only: list[str] | None = None) -> int:
             await tab(page, "history")
             await page.wait_for_timeout(300)
             sources = await page.locator("#p sb-history .supporting").all_inner_texts()
-            check(any("dłoń" in t or "palm" in t for t in sources), f"{theme}: palm vein history source ({sources})", failures)
+            check(any("palm" in t for t in sources), f"{theme}: palm vein history source ({sources})", failures)
             await shot(page, f"61_{theme}_vision_pro_history")
             await back(page)
 
@@ -1249,7 +1248,7 @@ async def main(out: Path, only: list[str] | None = None) -> int:
         p = await page_for()
         await shot(p, "01_devices")
         groups = await p.locator("#p h2.card-header").all_inner_texts()
-        check(groups == ["Zamki", "Klawiatury", "Gniazdka", "Czujniki"], f"device groups {groups}", failures)
+        check(groups == ["Locks", "Keypads", "Plugs", "Sensors"], f"device groups {groups}", failures)
         check(await p.locator("#p a.item").count() == 5, "five devices listed", failures)
 
         # ------------------------------------------- sensor stored in the sensor
@@ -1308,7 +1307,7 @@ async def main(out: Path, only: list[str] | None = None) -> int:
         await p.wait_for_timeout(200)
         await shot(p, "07_lock_history")
         first = await p.locator("#p sb-history .item .headline").first.inner_text()
-        check(first == "Zamknięto", f"newest history record first ({first})", failures)
+        check(first == "Locked", f"newest history record first ({first})", failures)
         rows = await p.locator("#p sb-history .item").count()
         check(rows == 3, f"lock history without the restored duplicate ({rows})", failures)
         await tab(p, "calibration")
@@ -1348,7 +1347,7 @@ async def main(out: Path, only: list[str] | None = None) -> int:
         check(await p.locator('#p [data-action="cancel_passcode_lockout"]').count() == 0, "lockout lifted", failures)
         await tab(p, "passcodes")
         await p.locator('#p [data-act="new"]').click()
-        await p.locator('#p [data-f="name"]').fill("Gość")
+        await p.locator('#p [data-f="name"]').fill("Guest")
         await p.locator('#p [data-f="type"]').select_option("time_limited")
         await shot(p, "12_keypad_passcode_form")
         await p.locator('#p [data-act="passcode-save"]').click()
@@ -1356,7 +1355,7 @@ async def main(out: Path, only: list[str] | None = None) -> int:
         added = [m for m in await ws(p, "ha_switchbot_ble/keypad/op") if m["op"] == "add_passcode"]
         check(added and added[-1]["data"]["type"] == "time_limited" and added[-1]["data"]["end"], f"passcode added ({added})", failures)
         msg = await p.locator("#p .alert.success").inner_text()
-        check("Kod nr 7" in msg, f"saved code shown once ({msg})", failures)
+        check("Passcode #7" in msg, f"saved code shown once ({msg})", failures)
         await shot(p, "13_keypad_passcodes")
         await tab(p, "settings")
         before_svc = len(await ws(p, "call_service"))
@@ -1386,18 +1385,18 @@ async def main(out: Path, only: list[str] | None = None) -> int:
         names = await p.locator("#p a.item .headline").all_inner_texts()
         check(all(n.endswith("(demo)") for n in names) and len(names) == 55, f"demo shows only demo devices ({len(names)})", failures)
         groups = await p.locator("#p h2.card-header").all_inner_texts()
-        check(groups == ["Zamki", "Klawiatury", "Zasłony i rolety", "Oświetlenie", "Przełączniki", "Gniazdka",
-                         "Urządzenia domowe", "Czujniki"], f"demo groups {groups}", failures)
+        check(groups == ["Locks", "Keypads", "Curtains and blinds", "Lights", "Switches", "Plugs",
+                         "Appliances", "Sensors"], f"demo groups {groups}", failures)
         # every cover model / variant: overview (moving), settings
         for entry in ("demo_c3u", "demo_c3i", "demo_c3rod", "demo_t4solar", "demo_t4bat", "demo_t4pair",
                       "demo_roller", "demo_blindh", "demo_blindv"):
             await open_device(p, entry)
-            await p.locator('#p sb-entity-row button[aria-label="Zamknij"]').first.click()
+            await p.locator('#p sb-entity-row button[aria-label="Close"]').first.click()
             await p.wait_for_timeout(700)
             state = await p.locator("#p sb-entity-row .state").first.inner_text()
-            check("Zamyka" in state or "closing" in state.lower(), f"{entry} closes ({state})", failures)
+            check("closing" in state.lower(), f"{entry} closes ({state})", failures)
             await shot(p, f"17a_{entry}_overview")
-            await p.locator('#p sb-entity-row button[aria-label="Zatrzymaj"]').first.click()
+            await p.locator('#p sb-entity-row button[aria-label="Stop"]').first.click()
             await tab(p, "settings")
             await shot(p, f"17b_{entry}_settings")
             await back(p)
@@ -1467,14 +1466,14 @@ async def main(out: Path, only: list[str] | None = None) -> int:
         def erow(name):
             return p.locator("#p sb-entity-row", has_text=name)
 
-        check(await p.locator('#p select[aria-label="Tryb alarmu"]').count() == 1
-              and await erow("Wycisz alarm").locator("button.btn").count() == 1,
+        check(await p.locator('#p select[aria-label="Alarm mode"]').count() == 1
+              and await erow("Mute alarm").locator("button.btn").count() == 1,
               "leak overview: alarm mode select and mute button", failures)
         await shot(p, "18h_demo_leak_overview")
         await tab(p, "settings")
-        volume = p.locator('#p select[aria-label="Głośność alarmu"]')
+        volume = p.locator('#p select[aria-label="Alarm volume"]')
         check(await volume.count() == 1 and await p.locator('#p input[type="range"]').count() == 2
-              and await erow("Odśwież ustawienia").locator("button.btn").count() == 1,
+              and await erow("Refresh settings").locator("button.btn").count() == 1,
               "leak settings: volume, duration and interval sliders, refresh", failures)
         await volume.select_option("high")
         await p.wait_for_timeout(500)
@@ -1482,12 +1481,12 @@ async def main(out: Path, only: list[str] | None = None) -> int:
         await shot(p, "18h2_demo_leak_settings")
         await back(p)
         await open_device(p, "demo_bot")
-        check(await erow("Naciśnij").locator("button.btn").count() == 1, "bot overview: press button", failures)
+        check(await erow("Press").locator("button.btn").count() == 1, "bot overview: press button", failures)
         await tab(p, "settings")
-        mode = p.locator('#p select[aria-label="Tryb pracy"]')
+        mode = p.locator('#p select[aria-label="Operating mode"]')
         hold = p.locator('#p input[type="number"]')
         check(await mode.count() == 1 and await hold.count() == 1
-              and await erow("Odwrócony kierunek").locator("sb-switch").count() == 1,
+              and await erow("Reverse direction").locator("sb-switch").count() == 1,
               "bot settings: operating mode, hold duration, reverse direction (#16)", failures)
         await mode.select_option("switch")
         await hold.fill("5")
@@ -1547,10 +1546,13 @@ async def main(out: Path, only: list[str] | None = None) -> int:
         await keypad_vision_demos(p, "dark")
         await purifier_demo(p, "dark")
         await p.locator("#p .demo-toggle").click()
-        p = await page_for(lang="en")
+        # Polish, the panel's second language
+        p = await page_for(lang="pl")
+        groups = await p.locator("#p h2.card-header").all_inner_texts()
+        check(groups == ["Zamki", "Klawiatury", "Gniazdka", "Czujniki"], f"Polish device groups {groups}", failures)
         await open_device(p, "e2")
         await tab(p, "correction")
-        await shot(p, "22_en_correction")
+        await shot(p, "22_pl_correction")
         await browser.close()
 
     print("errors:", json.dumps(errors, indent=1))
