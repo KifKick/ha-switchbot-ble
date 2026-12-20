@@ -1810,9 +1810,9 @@
    "entity_registry_enabled_default": true,
    "key": "motion_mode",
    "options": [
-    "standard",
     "quietdrift",
-    "silent"
+    "silent",
+    "standard"
    ],
    "platform": "select",
    "translation_key": "motion_mode",
@@ -1986,9 +1986,9 @@
    "entity_registry_enabled_default": true,
    "key": "motion_mode",
    "options": [
-    "standard",
     "quietdrift",
-    "silent"
+    "silent",
+    "standard"
    ],
    "platform": "select",
    "translation_key": "motion_mode",
