@@ -160,7 +160,7 @@ cd frontend-src && npm ci && npm run build
 
 The built bundle (`custom_components/ha_switchbot_ble/frontend/switchbot-panel.js`) is committed: the integration is installed from the repository as it is. CI fails when it is not rebuilt after a change in `frontend-src/`.
 
-End-to-end test with Playwright, driving every demo device and wizard: `python3 tests/panel/run_panel.py <screenshot directory>`.
+End-to-end test with Playwright, driving every demo device and wizard: `python3 tests/panel/run_panel.py <screenshot directory>`. Add `--only <family> ...` (`sensors`, `locks`, `keypads`, `plugs`, `buttons`, `covers`, `lights`, `air`, `climate`, `panel`) to run only the devices you changed; run it whole when you touch shared panel code.
 
 Conventions (layout in `frontend-src/README.md`):
 
