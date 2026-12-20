@@ -311,6 +311,12 @@
             },
             "climate_sensor_fault": {
                 "name": "Temperature and humidity sensor"
+            },
+            "temperature_alarm_enabled": {
+                "name": "Temperature alert enabled"
+            },
+            "humidity_alarm_enabled": {
+                "name": "Humidity alert enabled"
             }
         },
         "button": {
@@ -737,6 +743,9 @@
             },
             "alarm_interval": {
                 "name": "Alarm interval"
+            },
+            "panel_brightness": {
+                "name": "Panel brightness"
             }
         },
         "select": {
@@ -976,6 +985,29 @@
                     "low": "Low",
                     "medium": "Medium",
                     "high": "High"
+                }
+            },
+            "status_light": {
+                "name": "Status light",
+                "state": {
+                    "always": "Always on",
+                    "when_controlled": "Only when controlled",
+                    "off": "Off"
+                }
+            },
+            "temperature_unit": {
+                "name": "Temperature unit",
+                "state": {
+                    "celsius": "\u00b0C",
+                    "fahrenheit": "\u00b0F"
+                }
+            },
+            "screen_source": {
+                "name": "Screen shows",
+                "state": {
+                    "own_reading": "Its own reading",
+                    "clock": "Clock",
+                    "other_meter": "Another meter (set in the app)"
                 }
             }
         },
@@ -1274,6 +1306,21 @@
                     "high": "Above the high limit",
                     "other": "Other"
                 }
+            },
+            "temperature_alarm_high": {
+                "name": "Temperature alert high limit"
+            },
+            "temperature_alarm_low": {
+                "name": "Temperature alert low limit"
+            },
+            "humidity_alarm_high": {
+                "name": "Humidity alert high limit"
+            },
+            "humidity_alarm_low": {
+                "name": "Humidity alert low limit"
+            },
+            "alarm_signal": {
+                "name": "Alert sound and light (raw)"
             }
         },
         "switch": {
@@ -1379,6 +1426,21 @@
             },
             "quick_unlock": {
                 "name": "Quick unlock"
+            },
+            "reading_backlight": {
+                "name": "Reading backlight"
+            },
+            "button_backlight": {
+                "name": "Touch button light"
+            },
+            "auto_brightness": {
+                "name": "Auto brightness"
+            },
+            "button_backlight_control": {
+                "name": "Touch buttons switch the backlight"
+            },
+            "rounded_values": {
+                "name": "Rounded values"
             }
         },
         "time": {
@@ -1414,6 +1476,12 @@
         },
         "model_not_supported_error": {
             "message": "SwitchBot {sensor_type} is no longer supported: robot vacuums work only over Wi-Fi and the SwitchBot cloud, not Bluetooth"
+        },
+        "encryption_key_needed": {
+            "message": "This hub's firmware encrypts its commands. Delete the hub and add it again with its encryption key from the SwitchBot account."
+        },
+        "screen_source_in_app": {
+            "message": "Showing another meter's reading is set in the SwitchBot app."
         }
     },
     "options": {

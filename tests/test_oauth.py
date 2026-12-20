@@ -218,6 +218,18 @@ def test_menus_offer_oauth_first() -> None:
     assert asyncio.run(flow.async_step_encrypted_choose_method())["menu_options"][0] == "encrypted_oauth"
 
 
+def test_hub_asks_for_a_key_only_when_it_encrypts() -> None:
+    """Hub 2 / Hub Mini Matter: newer firmware flags encryption in its advertisement."""
+    for model in (Model.HUB2, Model.HUBMINI_MATTER):
+        flow = _flow()
+        plain = Advertisement(BLE.address, model, "Hub", {"encrypted": False}, -60, True, BLE)
+        assert asyncio.run(flow._async_next_step(plain, confirm=True))["step_id"] == "confirm"
+        flow = _flow()
+        encrypted = Advertisement(BLE.address, model, "Hub", {"encrypted": True}, -60, True, BLE)
+        result = asyncio.run(flow._async_next_step(encrypted, confirm=True))
+        assert result["type"] == "menu" and result["step_id"] == "encrypted_choose_method"
+
+
 def test_curtain_track_4_is_added_like_a_lock() -> None:
     """Always encrypted: the flow asks for the key; the key is checked with the home info."""
     flow = _flow()

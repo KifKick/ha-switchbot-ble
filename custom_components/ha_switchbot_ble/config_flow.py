@@ -165,7 +165,8 @@ class SwitchbotConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, do
     async def _async_next_step(self, adv: Advertisement, *, confirm: bool) -> ConfigFlowResult:
         """Ask for what the device needs: encryption key, password or nothing."""
         self._adv = adv
-        if adv.model in ENCRYPTED_MODELS:
+        # hubs encrypt only on newer firmware; their advertisement says which
+        if adv.model in ENCRYPTED_MODELS and adv.data.get("encrypted", True):
             return await self.async_step_encrypted_choose_method()
         if adv.password:
             return await self.async_step_password()

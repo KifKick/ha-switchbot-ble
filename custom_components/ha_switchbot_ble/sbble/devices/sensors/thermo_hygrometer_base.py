@@ -22,7 +22,7 @@ display, app and advertisements all show corrected values.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 from ...core.device import Device
 
@@ -86,13 +86,19 @@ def decode_calibration(raw: bytes) -> Calibration:
     )
 
 
-class ThermoHygrometer(Device):
-    """Thermo-hygrometer with on-device calibration."""
+class DeviceCalibration:
+    """On-device calibration: the meters' 3 bytes, read and written with the frames below.
 
-    parse = staticmethod(parse_climate)
+    Mixin for a :class:`Device`; the hubs send the same bytes with their own frames.
+    """
+
+    calibration_frames: ClassVar[tuple[str, str]] = (READ_CALIBRATION, WRITE_CALIBRATION)
+    calibration_ok: ClassVar[frozenset[int]] = frozenset({1})
 
     async def get_calibration(self) -> Calibration:
-        reply = await self.command(READ_CALIBRATION, "reading calibration", ok={1}, min_length=4)
+        reply = await self.command(  # type: ignore[attr-defined]
+            self.calibration_frames[0], "reading calibration", ok=self.calibration_ok,
+            min_length=4)
         return decode_calibration(reply[1:4])
 
     async def set_calibration(self, temperature: float, humidity: int) -> Calibration:
@@ -102,9 +108,14 @@ class ThermoHygrometer(Device):
                 f"calibration {temperature} °C / {humidity} % out of range"
                 f" (±{MAX_TEMPERATURE_CALIBRATION} °C, ±{MAX_HUMIDITY_CALIBRATION} %)"
             )
-        await self.command(
-            bytes.fromhex(WRITE_CALIBRATION) + encode_calibration(temperature, humidity),
-            "writing calibration", ok={1},
+        await self.command(  # type: ignore[attr-defined]
+            bytes.fromhex(self.calibration_frames[1]) + encode_calibration(temperature, humidity),
+            "writing calibration", ok=self.calibration_ok,
         )
         return await self.get_calibration()
 
+
+class ThermoHygrometer(DeviceCalibration, Device):
+    """Thermo-hygrometer with on-device calibration."""
+
+    parse = staticmethod(parse_climate)

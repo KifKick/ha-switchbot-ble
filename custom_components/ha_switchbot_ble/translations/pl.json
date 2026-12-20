@@ -302,6 +302,12 @@
             },
             "climate_sensor_fault": {
                 "name": "Czujnik temperatury i wilgotno\u015bci"
+            },
+            "temperature_alarm_enabled": {
+                "name": "Alarm temperatury w\u0142\u0105czony"
+            },
+            "humidity_alarm_enabled": {
+                "name": "Alarm wilgotno\u015bci w\u0142\u0105czony"
             }
         },
         "button": {
@@ -728,6 +734,9 @@
             },
             "alarm_interval": {
                 "name": "Odst\u0119p alarm\u00f3w"
+            },
+            "panel_brightness": {
+                "name": "Jasno\u015b\u0107 panelu"
             }
         },
         "select": {
@@ -967,6 +976,29 @@
                     "low": "Niska",
                     "medium": "\u015arednia",
                     "high": "Wysoka"
+                }
+            },
+            "status_light": {
+                "name": "Dioda statusu",
+                "state": {
+                    "always": "Zawsze w\u0142\u0105czona",
+                    "when_controlled": "Tylko przy sterowaniu",
+                    "off": "Wy\u0142\u0105czona"
+                }
+            },
+            "temperature_unit": {
+                "name": "Jednostka temperatury",
+                "state": {
+                    "celsius": "\u00b0C",
+                    "fahrenheit": "\u00b0F"
+                }
+            },
+            "screen_source": {
+                "name": "Ekran pokazuje",
+                "state": {
+                    "own_reading": "W\u0142asny odczyt",
+                    "clock": "Zegar",
+                    "other_meter": "Inny miernik (ustawiony w aplikacji)"
                 }
             }
         },
@@ -1265,6 +1297,21 @@
                     "high": "Powy\u017cej g\u00f3rnego progu",
                     "other": "Inny"
                 }
+            },
+            "temperature_alarm_high": {
+                "name": "Alarm temperatury: g\u00f3rny pr\u00f3g"
+            },
+            "temperature_alarm_low": {
+                "name": "Alarm temperatury: dolny pr\u00f3g"
+            },
+            "humidity_alarm_high": {
+                "name": "Alarm wilgotno\u015bci: g\u00f3rny pr\u00f3g"
+            },
+            "humidity_alarm_low": {
+                "name": "Alarm wilgotno\u015bci: dolny pr\u00f3g"
+            },
+            "alarm_signal": {
+                "name": "D\u017awi\u0119k i \u015bwiat\u0142o alarmu (surowa warto\u015b\u0107)"
             }
         },
         "switch": {
@@ -1370,6 +1417,21 @@
             },
             "reverse_direction": {
                 "name": "Odwr\u00f3cony kierunek"
+            },
+            "reading_backlight": {
+                "name": "Pod\u015bwietlenie odczyt\u00f3w"
+            },
+            "button_backlight": {
+                "name": "Pod\u015bwietlenie przycisk\u00f3w dotykowych"
+            },
+            "auto_brightness": {
+                "name": "Automatyczna jasno\u015b\u0107"
+            },
+            "button_backlight_control": {
+                "name": "Przyciski dotykowe w\u0142\u0105czaj\u0105 pod\u015bwietlenie"
+            },
+            "rounded_values": {
+                "name": "Zaokr\u0105glanie warto\u015bci"
             }
         },
         "time": {
@@ -1402,6 +1464,12 @@
         },
         "bot_not_in_press_mode": {
             "message": "Bot jest w trybie \u201eWci\u015bnij/zwolnij\u201d. Najpierw zmie\u0144 tryb na \u201eChwilowy\u201d."
+        },
+        "encryption_key_needed": {
+            "message": "Firmware tego huba szyfruje komendy. Usu\u0144 hub i dodaj go ponownie z kluczem szyfrowania z konta SwitchBot."
+        },
+        "screen_source_in_app": {
+            "message": "Odczyt innego miernika na ekranie ustawia si\u0119 w aplikacji SwitchBot."
         }
     },
     "options": {

@@ -218,6 +218,8 @@ class SbDescription(EntityDescription):
     set_fn: SetFn | None = None
     # a value the device does not report: the last value set is shown
     assumed: bool = False
+    # (device data) -> whether the setting applies now (e.g. a level only without its auto mode)
+    available_fn: Callable[[dict[str, Any]], bool] | None = None
 
     @property
     def dkey(self) -> str:
@@ -308,6 +310,12 @@ class DescribedEntity(SwitchbotEntity):
         if channel is not None and "{channel}" not in description.uid:
             suffix += f"-{channel}"
         self._attr_unique_id = f"{coordinator.base_unique_id}{suffix}"
+
+    @property
+    @override
+    def available(self) -> bool:
+        check = self.entity_description.available_fn
+        return super().available and (check is None or check(self.parsed_data))
 
     @property
     def raw_value(self) -> Any:

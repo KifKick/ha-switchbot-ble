@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import time
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass as B
 from homeassistant.components.number import NumberDeviceClass, NumberMode
-from homeassistant.const import Platform, UnitOfTemperature, UnitOfTime
+from homeassistant.components.sensor import SensorDeviceClass as S
+from homeassistant.const import PERCENTAGE, Platform, UnitOfTemperature, UnitOfTime
 from homeassistant.util import dt as dt_util
 
 from ..climate import SwitchBotClimateEntity
-from ..entity import ButtonDesc, NumberDesc
+from ..entity import ButtonDesc, NumberDesc, SensorDesc, TimeDesc
 from ..sbble import Model as M
 from ..sbble.devices.climate.radiator_thermostat import (
     CALIBRATION_RANGE,
@@ -19,7 +21,14 @@ from ..sbble.devices.climate.radiator_thermostat import (
     MODE_TEMP_RANGE,
     RESPONSE_TIME_RANGE,
 )
-from ..sbble.devices.hubs.hub_base import ALERT_STATES
+from ..sbble.devices.hubs.hub2 import LIGHT_OPTIONS, PANEL_BRIGHTNESS_RANGE, SCREEN_SOURCES
+from ..sbble.devices.hubs.hub_base import (
+    ALERT_STATES,
+    STATUS_LIGHT_MODES,
+    TEMPERATURE_UNITS,
+    HubCommands,
+    SensorHub,
+)
 from ..sbble.devices.sensors.meter_pro_base import MAX_TIME_OFFSET, MeterProBase
 from ..sbble.devices.sensors.meter_pro_co2 import MeterProCO2
 from .base import (
@@ -72,6 +81,7 @@ CO2_DISPLAY = (
 )
 
 # --- hubs (docs/hubs.md) ------------------------------------------------------------
+# From the SwitchBot app 10.12; no hub was tested, the writes are beta (README).
 
 
 def _unless_sensor_fault(key: str):
@@ -80,12 +90,77 @@ def _unless_sensor_fault(key: str):
                    value_fn=lambda d, v: None if d.data.get("climate_sensor_fault") else v)
 
 
+async def _sync_hub_clock(device: HubCommands) -> None:
+    now = dt_util.now()
+    offset = now.utcoffset()
+    await device.sync_clock(int(now.timestamp()), int(offset.total_seconds()) if offset else 0)
+
+
+def _hub_dnd(edge: str) -> TimeDesc:
+    """Start / end of do-not-disturb; the hub keeps them in its local time."""
+    return TimeDesc(key=f"dnd_{edge}", translation_key=f"dnd_{edge}", entity_category=CONFIG,
+                    add="dynamic",
+                    value_fn=lambda _d, v: time.fromisoformat(v) if v else None,
+                    set_fn=lambda d, v: d.set_dnd(**{edge: v.strftime("%H:%M")}))
+
+
+def _alarm_limit(key: str, device_class: S, unit: str) -> SensorDesc:
+    return diag(key, device_class=device_class, native_unit_of_measurement=unit)
+
+
+async def _read_hub(device: SensorHub, _first: bool) -> None:
+    await device.read_settings()
+
+
 HUB_CLIMATE = (
     _unless_sensor_fault("temperature"),
     _unless_sensor_fault("humidity"),
     problem("climate_sensor_fault"),
     enum("temperature_alert", ALERT_STATES.values(), cat=None),
     enum("humidity_alert", ALERT_STATES.values(), cat=None),
+)
+
+# what every hub sets (HubCommands); calibration is in the panel, as for the meters
+HUB_COMMON = (
+    replace(SYNC_CLOCK, press_fn=_sync_hub_clock),
+    setting_select("temperature_unit", TEMPERATURE_UNITS.values(),
+                   lambda d, v: d.set_units(temperature=v)),
+    setting_switch("dnd_enabled", lambda d, v: d.set_dnd(enabled=v)),
+    _hub_dnd("start"),
+    _hub_dnd("end"),
+)
+
+# Hub 2 and Hub Mini Matter (SensorHub)
+SENSOR_HUB = (
+    *HUB_CLIMATE,
+    *HUB_COMMON,
+    setting_select("status_light", STATUS_LIGHT_MODES.values(),
+                   lambda d, v: d.set_status_light(v)),
+    ButtonDesc(key="mute_alarm", translation_key="mute_alarm", add="always",
+               press_fn=lambda d: d.silence_alarm()),
+    *dynamic(
+        problem("alarm_active", cat=None),
+        # alert settings: read only until the open questions are settled on a hub
+        binary("temperature_alarm_enabled"),
+        binary("humidity_alarm_enabled"),
+        _alarm_limit("temperature_alarm_high", S.TEMPERATURE, UnitOfTemperature.CELSIUS),
+        _alarm_limit("temperature_alarm_low", S.TEMPERATURE, UnitOfTemperature.CELSIUS),
+        _alarm_limit("humidity_alarm_high", S.HUMIDITY, PERCENTAGE),
+        _alarm_limit("humidity_alarm_low", S.HUMIDITY, PERCENTAGE),
+        diag("alarm_signal", on=False),
+    ),
+)
+
+HUB2 = (
+    *SENSOR_HUB,
+    *(setting_switch(key, (lambda k: lambda d, v: d.set_light_option(k, v))(key))
+      for key in LIGHT_OPTIONS),
+    setting_number("panel_brightness", *PANEL_BRIGHTNESS_RANGE,
+                   lambda d, v: d.set_panel_brightness(int(v)), unit=PERCENTAGE,
+                   device_class=None, mode=NumberMode.SLIDER,
+                   available_fn=lambda data: data.get("auto_brightness") is False),
+    setting_select("screen_source", SCREEN_SOURCES, lambda d, v: d.set_screen_source(v)),
+    setting_switch("rounded_values", lambda d, v: d.set_rounded_values(v)),
 )
 
 # --- Smart Radiator Thermostat (docs/radiator-thermostat.md) -----------------------
@@ -140,9 +215,9 @@ SPECS = (
     ModelSpec("meter_pro", M.METER_PRO, (SYNC_CLOCK,), connectable=False, passive=True),
     ModelSpec("meter_pro_co2", M.METER_PRO_CO2, (SYNC_CLOCK, *CO2_DISPLAY), passive=True,
               refresh=_read_display),
-    ModelSpec("hub2", M.HUB2, HUB_CLIMATE),
+    ModelSpec("hub2", M.HUB2, HUB2, refresh=_read_hub),
     ModelSpec("hub3", M.HUB3, HUB_CLIMATE, connectable=False, passive=True),
-    ModelSpec("hubmini_matter", M.HUBMINI_MATTER, HUB_CLIMATE, connectable=False, passive=True),
+    ModelSpec("hubmini_matter", M.HUBMINI_MATTER, SENSOR_HUB, passive=True, refresh=_read_hub),
     ModelSpec("weather_station", M.WEATHER_STATION, connectable=False, passive=True),
     ModelSpec("climate_panel", M.CLIMATE_PANEL, passive=True),
     ModelSpec("smart_thermostat_radiator", M.SMART_THERMOSTAT_RADIATOR, TRV,

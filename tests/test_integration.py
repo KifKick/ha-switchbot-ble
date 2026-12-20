@@ -49,6 +49,7 @@ ENCRYPTED = {
     M.RGBICWW_CEILING_LIGHT,
     M.CURTAIN_TRACK_4,
     M.GARAGE_DOOR_OPENER,
+    M.HUB2, M.HUBMINI_MATTER,  # only newer firmware encrypts (advertisement flag)
 }
 
 

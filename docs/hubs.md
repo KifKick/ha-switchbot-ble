@@ -21,8 +21,8 @@ Out of scope and only named here: Wi-Fi set-up and scanning, firmware updates (i
 **Reply check.** The first reply byte is the result: `01`, `06` and `0E` are success (`0C` too for the Wi-Fi read).
 
 **Our code:**
-- Library: `sbble/devices/hubs/` (`hub_base.py`, `hub2.py`, `hub3.py`, `hub_mini_matter.py`): advertisements only, no commands.
-- Integration: `catalog/climate.py` (`hub2` connectable, `hub3` and `hubmini_matter` passive); entities come from the common sensors (temperature, humidity, light level, illuminance, motion).
+- Library: `sbble/devices/hubs/` (`hub_base.py`: advertisement, `HubCommands` shared by all three, `SensorHub` for Hub 2 / Hub Mini Matter; `hub2.py`, `hub3.py`, `hub_mini_matter.py`).
+- Integration: `catalog/climate.py` (`hub2` connectable, `hub3` and `hubmini_matter` passive and connectable); settings read after start-up and every 6 h; calibration in the panel.
 
 ## Summary: our code against the app
 
@@ -181,7 +181,19 @@ A Hub 2 can keep IR remotes in its own flash, so that the app can send their but
 | Light level, illuminance | advertisement `[12]` bits 0–4 | sensors | Hub 3 capped at 10 as in the app; lux from our own table |
 | Motion (Hub 3) | advertisement `[16]` bit 7 | binary sensor | not read by the app **(?)**: kept until a real Hub 3 confirms or refutes it |
 | Unit shown on the hub, encryption flag | advertisement `[15]` bit 7, service data `[1]` bit 5 | data only (`temperature_unit`, `encrypted`) | |
-| Everything in sections 2–4 | | | not implemented |
+| Status light (Hub 2, Hub Mini Matter) | `570F5701` / `570F5602 01` | select `status_light` | beta: write not tested on a hub |
+| Reading backlight, touch-button light, auto brightness, alert tone, touch buttons switch the backlight (Hub 2) | `570F5701`, `570F5781` / `570F5602 02..06` | switches | beta; the alert tone reuses `alarm_sound` |
+| Panel brightness (Hub 2) | `570F5706` / `570F5609` | number 1–100 % | read and available only while auto brightness is off; range from the app's slider |
+| Screen source (Hub 2) | `570F5709` / `570F560C` | select `screen_source` | own reading / clock (12 h flag and style kept from the read); another meter shown, but chosen only in the app (needs its MAC) |
+| Rounded values (Hub 2) | `570F570C` / `570F560E` | switch | only created when the firmware answers the read |
+| Temperature unit | `570F5703` + advertisement / `570F5604` | select `temperature_unit` | beta |
+| Calibration | `570F5704` / `570F5605` | panel, "Sensor correction" → stored in the device | the meters' bytes and range (±20 °C, ±50 %) **(?)**: the app uses the same calibration page as for the meters |
+| Do-not-disturb | `570F570B06` / `570F560F04` | switch `dnd_enabled`, times `dnd_start` / `dnd_end` | the hub's local time (the app sends the times as shown and then the time zone) |
+| Clock | `570F560F00` + `570F560F01` | button `sync_datetime` | the app sends the offset in whole hours, we send the exact seconds **(?)** |
+| Alert active, silence | `570F5781` `[1]` bit 5 / `570F5607` | binary sensor `alarm_active`, button `mute_alarm` | |
+| Alert settings | `570F5702` | read only: enabled, limits, `alarm_signal` (raw, disabled) | writing waits for the open questions (section 8) |
+| Encryption | service data `[1]` bit 5 | | encrypted with the account key only when the hub flags it; the set-up asks for a key only then. Entries without a key keep working while the hub does not encrypt; a hub that starts encrypting (firmware update) is deleted and added again with its key. Whether the account returns a hub key is not confirmed **(?)** |
+| Hub 3 settings, IR buttons (sections 3–4) | | | not implemented |
 
 ## 7. Dangerous commands (never send)
 
