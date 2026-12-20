@@ -171,13 +171,16 @@ A Hub 2 can keep IR remotes in its own flash, so that the app can send their but
 - **AI Hub:** over BLE only Wi-Fi status, IP, network name and the update window: nothing for HA.
 - **Hub 4 (model id 1213000, not on sale yet):** the Hub 3 advertisement and settings, always encrypted, plus microphone `570F720208 {00 on|01 off}` and voice volume `570F720209 {1|2|3} A6B2C1`; the settings reply then has `[12]` volume and `[13]` == 0 voice on.
 
-## 6. What ha_switchbot_ble does (2026-12-13)
+## 6. What ha_switchbot_ble does
 
 | Feature | Source | Entity | Notes |
 |---|---|---|---|
-| Temperature, humidity | advertisement `[13..15]` | sensors | sensor flag not checked (Bugs 1, 2) |
-| Light level, illuminance | advertisement `[12]` | sensors | Hub 3 mask (Bug 3); lux from our own table |
-| Motion (Hub 3) | advertisement `[16]` bit 7 | binary sensor | not in the app (Bug 4) |
+| Temperature, humidity | advertisement `[13..15]` | sensors | unknown while `[12]` bit 5 is set; 0.0 °C / 0 % kept (the flag, not the all-zero check, marks a missing sensor) |
+| Sensor cable missing (Hub 2, Hub Mini Matter) / sensor error (Hub 3) | advertisement `[12]` bit 5 | problem binary sensor `climate_sensor_fault` (diagnostic) | tells why the readings are unknown |
+| Temperature and humidity alert state | advertisement `[13]` bits 6–7 / 4–5 | enum sensors `temperature_alert`, `humidity_alert` | state 3 shown as `other` **(?)** |
+| Light level, illuminance | advertisement `[12]` bits 0–4 | sensors | Hub 3 capped at 10 as in the app; lux from our own table |
+| Motion (Hub 3) | advertisement `[16]` bit 7 | binary sensor | not read by the app **(?)**: kept until a real Hub 3 confirms or refutes it |
+| Unit shown on the hub, encryption flag | advertisement `[15]` bit 7, service data `[1]` bit 5 | data only (`temperature_unit`, `encrypted`) | |
 | Everything in sections 2–4 | | | not implemented |
 
 ## 7. Dangerous commands (never send)

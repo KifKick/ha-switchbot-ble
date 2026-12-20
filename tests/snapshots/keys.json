@@ -290,22 +290,36 @@
   "switchMode"
  ],
  "hub2": [
+  "climate_sensor_fault",
+  "encrypted",
   "humidity",
+  "humidity_alert",
   "illuminance",
   "lightLevel",
-  "temperature"
+  "temperature",
+  "temperature_alert",
+  "temperature_unit"
  ],
  "hub3": [
+  "climate_sensor_fault",
   "humidity",
+  "humidity_alert",
   "illuminance",
   "lightLevel",
   "motion_detected",
   "sequence_number",
-  "temperature"
+  "temperature",
+  "temperature_alert",
+  "temperature_unit"
  ],
  "hubmini_matter": [
+  "climate_sensor_fault",
+  "encrypted",
   "humidity",
-  "temperature"
+  "humidity_alert",
+  "temperature",
+  "temperature_alert",
+  "temperature_unit"
  ],
  "humidifier": [
   "isOn",

@@ -51,6 +51,11 @@ from custom_components.ha_switchbot_ble.sbble.devices.covers.curtain_track_4 imp
     parse_curtain_track_4,
 )
 from custom_components.ha_switchbot_ble.sbble.devices.covers.roller_shade import RollerShade
+from custom_components.ha_switchbot_ble.sbble.devices.hubs.hub2 import parse_hub2
+from custom_components.ha_switchbot_ble.sbble.devices.hubs.hub3 import parse_hub3
+from custom_components.ha_switchbot_ble.sbble.devices.hubs.hub_mini_matter import (
+    parse_hub_mini_matter,
+)
 from custom_components.ha_switchbot_ble.sbble.devices.keypads.keypad import Keypad
 from custom_components.ha_switchbot_ble.sbble.devices.keypads.keypad_base import (
     NO_END,
@@ -2722,3 +2727,59 @@ def test_bulb_never_sends_unsafe_frames() -> None:
                          ("set_off_timer", (5,))):
         run(getattr(dev, method)(*args))
     assert not [c for c in sent(dev) if c.startswith("570f4704")]
+
+
+# --- hubs (docs/hubs.md; SwitchBot app 10.12, no hub tested) --------------------------
+
+
+def _hub_mfr(b12: int, b13: int, b14: int, b15: int, b16: int = 0) -> bytes:
+    return bytes.fromhex("aabbccddeeff") + bytes((0x2A, 0, 0, 0, 0, 0)) + bytes((b12, b13, b14, b15, b16))
+
+
+def test_hub2_advertisement() -> None:
+    # 23.4 °C, 45 %, light level 17, no alert, °C, plain firmware
+    d = parse_hub2(b"\x76\x00", _hub_mfr(0x11, 0x04, 0x80 | 23, 45))
+    assert d == {
+        "climate_sensor_fault": False, "temperature_alert": "none", "humidity_alert": "none",
+        "temperature_unit": "celsius", "temperature": 23.4, "humidity": 45,
+        "lightLevel": 17, "illuminance": 707, "encrypted": False,
+    }
+
+
+def test_hub2_sensor_cable_missing_hides_the_reading() -> None:
+    d = parse_hub2(b"\x76\x20", _hub_mfr(0x20 | 3, 0x04, 0x80 | 23, 45))
+    assert d["climate_sensor_fault"] is True and d["encrypted"] is True
+    assert "temperature" not in d and "humidity" not in d
+    assert d["lightLevel"] == 3  # the light sensor is in the hub itself
+
+
+def test_hub_zero_reading_is_kept() -> None:
+    # the meters drop 0.0 °C / 0 % as a placeholder; the hubs flag a missing sensor instead
+    d = parse_hub_mini_matter(None, _hub_mfr(0, 0, 0x80, 0))
+    assert d["temperature"] == 0.0 and d["humidity"] == 0
+    assert str(parse_hub_mini_matter(None, _hub_mfr(0, 0, 0, 0))["temperature"]) == "0.0"
+
+
+@pytest.mark.parametrize(("b13", "temperature", "humidity"), [
+    (0b01_00_0000, "low", "none"),
+    (0b10_00_0000, "high", "none"),
+    (0b00_01_0000, "none", "low"),
+    (0b00_10_0000, "none", "high"),
+    (0b11_11_0000, "other", "other"),
+])
+def test_hub_alert_states(b13: int, temperature: str, humidity: str) -> None:
+    d = parse_hub_mini_matter(None, _hub_mfr(0, b13 | 5, 0x80 | 20, 0x80 | 50))
+    assert (d["temperature_alert"], d["humidity_alert"]) == (temperature, humidity)
+    assert d["temperature"] == 20.5 and d["humidity"] == 50  # alert bits leave the reading alone
+    assert d["temperature_unit"] == "fahrenheit"
+
+
+def test_hub3_advertisement() -> None:
+    d = parse_hub3(None, _hub_mfr(0x13, 0x02, 0x00 | 4, 60, 0x80))
+    assert d["lightLevel"] == 10 and d["illuminance"] == 1023  # level 19 capped at 10
+    assert d["temperature"] == -4.2 and d["humidity"] == 60
+    assert d["motion_detected"] is True and d["sequence_number"] == 0x2A
+    assert "encrypted" not in d  # Hub 3 is plain
+    d = parse_hub3(None, _hub_mfr(0x20 | 0x05, 0, 0x80 | 20, 50))
+    assert d["climate_sensor_fault"] is True and "temperature" not in d
+    assert d["lightLevel"] == 5

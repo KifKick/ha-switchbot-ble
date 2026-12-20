@@ -308,6 +308,9 @@
             },
             "frequent_wakeups": {
                 "name": "Frequent wake-ups"
+            },
+            "climate_sensor_fault": {
+                "name": "Temperature and humidity sensor"
             }
         },
         "button": {
@@ -1253,6 +1256,24 @@
             },
             "motor_strength": {
                 "name": "Motor strength (raw)"
+            },
+            "temperature_alert": {
+                "name": "Temperature alert",
+                "state": {
+                    "none": "None",
+                    "low": "Below the low limit",
+                    "high": "Above the high limit",
+                    "other": "Other"
+                }
+            },
+            "humidity_alert": {
+                "name": "Humidity alert",
+                "state": {
+                    "none": "None",
+                    "low": "Below the low limit",
+                    "high": "Above the high limit",
+                    "other": "Other"
+                }
             }
         },
         "switch": {

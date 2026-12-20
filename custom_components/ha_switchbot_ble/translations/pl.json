@@ -299,6 +299,9 @@
             },
             "frequent_wakeups": {
                 "name": "Cz\u0119ste wybudzenia"
+            },
+            "climate_sensor_fault": {
+                "name": "Czujnik temperatury i wilgotno\u015bci"
             }
         },
         "button": {
@@ -1244,6 +1247,24 @@
             },
             "motor_strength": {
                 "name": "Si\u0142a silnika (surowa warto\u015b\u0107)"
+            },
+            "temperature_alert": {
+                "name": "Alarm temperatury",
+                "state": {
+                    "none": "Brak",
+                    "low": "Poni\u017cej dolnego progu",
+                    "high": "Powy\u017cej g\u00f3rnego progu",
+                    "other": "Inny"
+                }
+            },
+            "humidity_alert": {
+                "name": "Alarm wilgotno\u015bci",
+                "state": {
+                    "none": "Brak",
+                    "low": "Poni\u017cej dolnego progu",
+                    "high": "Powy\u017cej g\u00f3rnego progu",
+                    "other": "Inny"
+                }
             }
         },
         "switch": {

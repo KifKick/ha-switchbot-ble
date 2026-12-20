@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass as B
 from homeassistant.components.number import NumberDeviceClass, NumberMode
 from homeassistant.const import Platform, UnitOfTemperature, UnitOfTime
@@ -17,6 +19,7 @@ from ..sbble.devices.climate.radiator_thermostat import (
     MODE_TEMP_RANGE,
     RESPONSE_TIME_RANGE,
 )
+from ..sbble.devices.hubs.hub_base import ALERT_STATES
 from ..sbble.devices.sensors.meter_pro_base import MAX_TIME_OFFSET, MeterProBase
 from ..sbble.devices.sensors.meter_pro_co2 import MeterProCO2
 from .base import (
@@ -26,12 +29,14 @@ from .base import (
     diag,
     duration,
     dynamic,
+    enum,
     main,
     problem,
     setting_number,
     setting_select,
     setting_switch,
 )
+from .common import COMMON_SENSORS
 
 # --- Meter Pro (CO2): clock --------------------------------------------------------
 
@@ -64,6 +69,23 @@ CO2_DISPLAY = (
     setting_select("time_format", ("12h", "24h"),
                    lambda d, v: d.set_time_display_format(v == "12h"),
                    uid="_time_format", entity_registry_enabled_default=False),
+)
+
+# --- hubs (docs/hubs.md) ------------------------------------------------------------
+
+
+def _unless_sensor_fault(key: str):
+    """The common reading, unknown while the hub flags its sensor (cable missing / error)."""
+    return replace(COMMON_SENSORS[key],
+                   value_fn=lambda d, v: None if d.data.get("climate_sensor_fault") else v)
+
+
+HUB_CLIMATE = (
+    _unless_sensor_fault("temperature"),
+    _unless_sensor_fault("humidity"),
+    problem("climate_sensor_fault"),
+    enum("temperature_alert", ALERT_STATES.values(), cat=None),
+    enum("humidity_alert", ALERT_STATES.values(), cat=None),
 )
 
 # --- Smart Radiator Thermostat (docs/radiator-thermostat.md) -----------------------
@@ -118,9 +140,9 @@ SPECS = (
     ModelSpec("meter_pro", M.METER_PRO, (SYNC_CLOCK,), connectable=False, passive=True),
     ModelSpec("meter_pro_co2", M.METER_PRO_CO2, (SYNC_CLOCK, *CO2_DISPLAY), passive=True,
               refresh=_read_display),
-    ModelSpec("hub2", M.HUB2),
-    ModelSpec("hub3", M.HUB3, connectable=False, passive=True),
-    ModelSpec("hubmini_matter", M.HUBMINI_MATTER, connectable=False, passive=True),
+    ModelSpec("hub2", M.HUB2, HUB_CLIMATE),
+    ModelSpec("hub3", M.HUB3, HUB_CLIMATE, connectable=False, passive=True),
+    ModelSpec("hubmini_matter", M.HUBMINI_MATTER, HUB_CLIMATE, connectable=False, passive=True),
     ModelSpec("weather_station", M.WEATHER_STATION, connectable=False, passive=True),
     ModelSpec("climate_panel", M.CLIMATE_PANEL, passive=True),
     ModelSpec("smart_thermostat_radiator", M.SMART_THERMOSTAT_RADIATOR, TRV,

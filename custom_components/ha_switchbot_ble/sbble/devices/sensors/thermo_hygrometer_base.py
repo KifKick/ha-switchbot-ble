@@ -33,13 +33,17 @@ MAX_TEMPERATURE_CALIBRATION = 20.0
 MAX_HUMIDITY_CALIBRATION = 50
 
 
-def decode_climate(raw: bytes) -> dict[str, Any]:
-    """The 3 temperature / humidity bytes; {} for the all-zero placeholder."""
+def decode_climate(raw: bytes, *, drop_zero: bool = True) -> dict[str, Any]:
+    """The 3 temperature / humidity bytes; {} for the all-zero placeholder.
+
+    ``drop_zero=False`` for devices that flag a missing sensor themselves, so a
+    real 0.0 °C / 0 % reading is kept.
+    """
     whole, humidity = raw[1] & 0x7F, raw[2] & 0x7F
     temperature = whole + (raw[0] & 0x0F) / 10
     if not raw[1] & 0x80:
         temperature = -temperature
-    if temperature == 0 and humidity == 0:
+    if drop_zero and temperature == 0 and humidity == 0:
         return {}
     return {"temperature": temperature, "humidity": humidity}
 
