@@ -56,7 +56,7 @@ from custom_components.ha_switchbot_ble.sbble.devices.hubs.hub2 import (
     parse_hub2,
     parse_screen_source,
 )
-from custom_components.ha_switchbot_ble.sbble.devices.hubs.hub3 import parse_hub3
+from custom_components.ha_switchbot_ble.sbble.devices.hubs.hub3 import Hub3, parse_hub3
 from custom_components.ha_switchbot_ble.sbble.devices.hubs.hub_mini_matter import (
     HubMiniMatter,
     parse_hub_mini_matter,
@@ -2905,3 +2905,62 @@ def test_hub_mini_matter_reads_only_its_settings() -> None:
         "temperature_unit": "celsius", "dnd_enabled": False, "dnd_start": "00:00",
         "dnd_end": "00:00",
     }
+
+
+def _hub3(replies, data=None):
+    return make(Hub3, replies, data, encrypted=False)
+
+
+def test_hub3_settings_read() -> None:
+    hub = _hub3([
+        bytes.fromhex("01 04 00 4b 1e 01 82 3c 01 83 00 01"),  # 570F7301
+        bytes.fromhex("01 80 01"),  # 12 h, style 1
+        bytes.fromhex("01 06"),  # °F + g/m³
+        b"\x05",  # do-not-disturb read refused: skipped
+    ], {"dnd_enabled": True})
+    settings = run(hub.read_settings())
+    assert sent(hub) == ["570f7301", "570f570b08", "570f5703", "570f570b06"]
+    assert settings == {
+        "language": "german", "auto_brightness": False, "screen_brightness": 75,
+        "button_brightness": 30, "beep_enabled": True, "standby_screen": True,
+        "standby_view": "clock", "standby_time": "60", "approach_wake": True,
+        "detection_sensitivity": "high", "auto_dim": "never", "dim_in_dark": True,
+        "time_format": "12h", "clock_style": 1,
+        "temperature_unit": "fahrenheit", "humidity_unit": "absolute",
+    }
+    assert hub.data["dnd_enabled"] is True  # not re-read: kept
+
+
+@pytest.mark.parametrize(("method", "args", "frame"), [
+    ("set_language", ("dutch",), "570f72020108"),
+    ("set_language", ("chinese_traditional",), "570f7202010b"),
+    ("set_auto_brightness", (True,), "570f72020201ffff"),
+    ("set_brightness", ("screen_brightness", 100), "570f720202ff64ff"),
+    ("set_brightness", ("button_brightness", 1), "570f720202ffff01"),
+    ("set_key_sound", (False,), "570f72020300"),
+    ("set_standby", (True,), "570f72020482ff"),  # view kept: clock
+    ("set_standby", (None, "home"), "570f72020401ff"),  # standby kept: off
+    ("set_standby_time", ("90",), "570f720204ff5a"),
+    ("set_approach_wake", (True,), "570f72020501ff"),
+    ("set_detection_sensitivity", ("low",), "570f720205ff81"),
+    ("set_auto_dim", ("15",), "570f720206 0f ff"),
+    ("set_auto_dim", ("never",), "570f72020600ff"),
+    ("set_dim_in_dark", (False,), "570f720206ff00"),
+    ("set_time_format", (True,), "570f560f068002"),  # style kept
+    ("set_units", ("celsius", "absolute"), "570f560405"),
+    ("set_units", ("fahrenheit",), "570f560402"),  # humidity unit kept: %
+])
+def test_hub3_writes(method: str, args: tuple, frame: str) -> None:
+    hub = _hub3([b"\x01"], {"standby_screen": False, "standby_view": "clock", "clock_style": 2,
+                            "humidity_unit": "percent"})
+    run(getattr(hub, method)(*args))
+    assert sent(hub) == [frame.replace(" ", "")]
+
+
+def test_hub3_write_limits() -> None:
+    hub = _hub3([])
+    with pytest.raises(ValueError):
+        run(hub.set_brightness("screen_brightness", 0))
+    with pytest.raises(OperationError):
+        run(hub.set_auto_dim("45"))
+    assert sent(hub) == []

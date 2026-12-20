@@ -22,8 +22,18 @@ from ..sbble.devices.climate.radiator_thermostat import (
     RESPONSE_TIME_RANGE,
 )
 from ..sbble.devices.hubs.hub2 import LIGHT_OPTIONS, PANEL_BRIGHTNESS_RANGE, SCREEN_SOURCES
+from ..sbble.devices.hubs.hub3 import (
+    AUTO_DIM_TIMES,
+    BRIGHTNESS_RANGE as HUB3_BRIGHTNESS_RANGE,
+    LANGUAGES as HUB3_LANGUAGES,
+    SENSITIVITIES as HUB3_SENSITIVITIES,
+    STANDBY_TIMES,
+    STANDBY_VIEWS,
+    Hub3,
+)
 from ..sbble.devices.hubs.hub_base import (
     ALERT_STATES,
+    HUMIDITY_UNITS,
     STATUS_LIGHT_MODES,
     TEMPERATURE_UNITS,
     HubCommands,
@@ -108,7 +118,7 @@ def _alarm_limit(key: str, device_class: S, unit: str) -> SensorDesc:
     return diag(key, device_class=device_class, native_unit_of_measurement=unit)
 
 
-async def _read_hub(device: SensorHub, _first: bool) -> None:
+async def _read_hub(device: SensorHub | Hub3, _first: bool) -> None:
     await device.read_settings()
 
 
@@ -122,7 +132,6 @@ HUB_CLIMATE = (
 
 # what every hub sets (HubCommands); calibration is in the panel, as for the meters
 HUB_COMMON = (
-    replace(SYNC_CLOCK, press_fn=_sync_hub_clock),
     setting_select("temperature_unit", TEMPERATURE_UNITS.values(),
                    lambda d, v: d.set_units(temperature=v)),
     setting_switch("dnd_enabled", lambda d, v: d.set_dnd(enabled=v)),
@@ -134,6 +143,7 @@ HUB_COMMON = (
 SENSOR_HUB = (
     *HUB_CLIMATE,
     *HUB_COMMON,
+    replace(SYNC_CLOCK, press_fn=_sync_hub_clock),
     setting_select("status_light", STATUS_LIGHT_MODES.values(),
                    lambda d, v: d.set_status_light(v)),
     ButtonDesc(key="mute_alarm", translation_key="mute_alarm", add="always",
@@ -161,6 +171,34 @@ HUB2 = (
                    available_fn=lambda data: data.get("auto_brightness") is False),
     setting_select("screen_source", SCREEN_SOURCES, lambda d, v: d.set_screen_source(v)),
     setting_switch("rounded_values", lambda d, v: d.set_rounded_values(v)),
+)
+
+
+def _hub3_brightness(key: str) -> NumberDesc:
+    return setting_number(key, *HUB3_BRIGHTNESS_RANGE, lambda d, v: d.set_brightness(key, int(v)),
+                          unit=PERCENTAGE, device_class=None, mode=NumberMode.SLIDER)
+
+
+HUB3 = (
+    *HUB_CLIMATE,
+    *HUB_COMMON,
+    setting_select("humidity_unit", HUMIDITY_UNITS.values(),
+                   lambda d, v: d.set_units(humidity=v)),
+    setting_select("language", HUB3_LANGUAGES.values(), lambda d, v: d.set_language(v)),
+    setting_switch("auto_brightness", lambda d, v: d.set_auto_brightness(v)),
+    _hub3_brightness("screen_brightness"),
+    _hub3_brightness("button_brightness"),
+    setting_switch("beep_enabled", lambda d, v: d.set_key_sound(v),
+                   translation_key="sound_enabled"),
+    setting_switch("standby_screen", lambda d, v: d.set_standby(enabled=v)),
+    setting_select("standby_view", STANDBY_VIEWS.values(), lambda d, v: d.set_standby(view=v)),
+    setting_select("standby_time", STANDBY_TIMES.values(), lambda d, v: d.set_standby_time(v)),
+    setting_switch("approach_wake", lambda d, v: d.set_approach_wake(v)),
+    setting_select("detection_sensitivity", HUB3_SENSITIVITIES.values(),
+                   lambda d, v: d.set_detection_sensitivity(v)),
+    setting_select("auto_dim", AUTO_DIM_TIMES.values(), lambda d, v: d.set_auto_dim(v)),
+    setting_switch("dim_in_dark", lambda d, v: d.set_dim_in_dark(v)),
+    setting_select("time_format", ("12h", "24h"), lambda d, v: d.set_time_format(v == "12h")),
 )
 
 # --- Smart Radiator Thermostat (docs/radiator-thermostat.md) -----------------------
@@ -216,7 +254,7 @@ SPECS = (
     ModelSpec("meter_pro_co2", M.METER_PRO_CO2, (SYNC_CLOCK, *CO2_DISPLAY), passive=True,
               refresh=_read_display),
     ModelSpec("hub2", M.HUB2, HUB2, refresh=_read_hub),
-    ModelSpec("hub3", M.HUB3, HUB_CLIMATE, connectable=False, passive=True),
+    ModelSpec("hub3", M.HUB3, HUB3, passive=True, refresh=_read_hub),
     ModelSpec("hubmini_matter", M.HUBMINI_MATTER, SENSOR_HUB, passive=True, refresh=_read_hub),
     ModelSpec("weather_station", M.WEATHER_STATION, connectable=False, passive=True),
     ModelSpec("climate_panel", M.CLIMATE_PANEL, passive=True),

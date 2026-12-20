@@ -193,7 +193,12 @@ A Hub 2 can keep IR remotes in its own flash, so that the app can send their but
 | Alert active, silence | `570F5781` `[1]` bit 5 / `570F5607` | binary sensor `alarm_active`, button `mute_alarm` | |
 | Alert settings | `570F5702` | read only: enabled, limits, `alarm_signal` (raw, disabled) | writing waits for the open questions (section 8) |
 | Encryption | service data `[1]` bit 5 | | encrypted with the account key only when the hub flags it; the set-up asks for a key only then. Entries without a key keep working while the hub does not encrypt; a hub that starts encrypting (firmware update) is deleted and added again with its key. Whether the account returns a hub key is not confirmed **(?)** |
-| Hub 3 settings, IR buttons (sections 3–4) | | | not implemented |
+| Hub 3 settings | `570F7301` / `570F7202…` (`FF` for the fields left alone) | selects `language`, `standby_view`, `standby_time`, `detection_sensitivity`, `auto_dim`; switches `auto_brightness`, `beep_enabled` (key sound), `standby_screen`, `approach_wake`, `dim_in_dark`; numbers `screen_brightness`, `button_brightness` (1–100 %) | beta. Sensitivity levels 1 low, 2 medium, 3 high: the app's slider. Changing the language restarts the hub |
+| Hub 3 12-hour clock | `570F570B08` / `570F560F06` | select `time_format` | the time style is kept from the read |
+| Hub 3 units | `570F5703` / `570F5604` | selects `temperature_unit`, `humidity_unit` (% / g/m³) | written together in one byte |
+| Hub 3 calibration, do-not-disturb | as Hub 2 | panel, `dnd_*` | no clock sync: not in the app's Hub 3 page |
+| Hub 3 alerts | `570F7203` | | left out: the app reads them only through the cloud **(?)** |
+| IR buttons stored on Hub 2 (section 4) | | | not implemented |
 
 ## 7. Dangerous commands (never send)
 
@@ -203,7 +208,7 @@ Wi-Fi set-up `570F01…` / `570F02…` / `570F03` / `570F0C…` / `570F10…`, f
 
 - Which of `03` / `04` (temperature) and `30` / `40` (humidity) alerts outside the range, and what alert state 3 in the advertisement means.
 - Sound / light values 1 and 2 in the alert settings.
-- Calibration and panel brightness ranges; Hub 3 sensitivity levels.
+- Calibration range (the meters' ±20 °C / ±50 % assumed); panel brightness 1–100 taken from the app's slider. Hub 3 sensitivity: 1–3 (low, medium, high) from the app's slider, not confirmed on a hub.
 - Whether the account key endpoint returns a key for an encrypted Hub 2 / Hub Mini Matter.
 - Whether a Hub 3 answers the alert read `570F7303` over BLE.
 - Hub 3 motion in `[16]` (Bug 4).

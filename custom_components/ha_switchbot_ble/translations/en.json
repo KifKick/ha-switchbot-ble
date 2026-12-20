@@ -746,6 +746,12 @@
             },
             "panel_brightness": {
                 "name": "Panel brightness"
+            },
+            "screen_brightness": {
+                "name": "Screen brightness"
+            },
+            "button_brightness": {
+                "name": "Button brightness"
             }
         },
         "select": {
@@ -1008,6 +1014,53 @@
                     "own_reading": "Its own reading",
                     "clock": "Clock",
                     "other_meter": "Another meter (set in the app)"
+                }
+            },
+            "humidity_unit": {
+                "name": "Humidity unit",
+                "state": {
+                    "percent": "%",
+                    "absolute": "g/m\u00b3"
+                }
+            },
+            "language": {
+                "name": "Language",
+                "state": {
+                    "chinese": "Chinese (simplified)",
+                    "english": "English",
+                    "japanese": "Japanese",
+                    "german": "German",
+                    "french": "French",
+                    "italian": "Italian",
+                    "spanish": "Spanish",
+                    "dutch": "Dutch",
+                    "chinese_traditional": "Chinese (traditional)"
+                }
+            },
+            "standby_view": {
+                "name": "Standby screen view",
+                "state": {
+                    "home": "Home",
+                    "clock": "Clock"
+                }
+            },
+            "standby_time": {
+                "name": "Standby after",
+                "state": {
+                    "30": "30 s",
+                    "60": "60 s",
+                    "90": "90 s",
+                    "120": "120 s"
+                }
+            },
+            "auto_dim": {
+                "name": "Screen timeout",
+                "state": {
+                    "15": "15 s",
+                    "30": "30 s",
+                    "60": "60 s",
+                    "120": "120 s",
+                    "never": "Never"
                 }
             }
         },
@@ -1441,6 +1494,15 @@
             },
             "rounded_values": {
                 "name": "Rounded values"
+            },
+            "standby_screen": {
+                "name": "Standby screen"
+            },
+            "approach_wake": {
+                "name": "Wake on approach"
+            },
+            "dim_in_dark": {
+                "name": "Dim in the dark"
             }
         },
         "time": {
