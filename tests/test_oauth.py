@@ -500,6 +500,35 @@ def test_paired_keypads_asks_every_home() -> None:
         asyncio.run(account.paired_keypads(BLE.address))
 
 
+# --- infrared remotes stored on a Hub 2 ------------------------------------------------
+
+REMOTE_ID = "01-202612201234-5678901234"
+
+
+def test_hub_remotes_keeps_this_hubs_stored_remotes() -> None:
+    """A GET without a body; remotes of other hubs, not stored or without keys are dropped."""
+    hub = BLE.address.replace(":", "")
+    item = {"remoteID": REMOTE_ID, "remoteName": "TV", "parentHubMac": hub, "type": 1,
+            "offLineCommandEnable": True, "keyMap": "power:0:120;volume up:120:96;broken;mute:216:0"}
+    session = MagicMock()
+    session.get = MagicMock(return_value=_Response(200, {"statusCode": 100, "body": {"Count": 5, "Items": [
+        item,
+        item | {"remoteID": "other hub", "parentHubMac": "AABBCCDDEE01"},
+        item | {"remoteID": "only in the cloud", "offLineCommandEnable": False},
+        item | {"remoteID": "never stored", "type": 15},
+        item | {"remoteID": "no keys", "keyMap": "noKeyMap"},
+    ]}}))
+    account = Account(session, "tok")
+    account._region = "eu"
+    assert asyncio.run(account.hub_remotes(BLE.address)) == {
+        REMOTE_ID: {"name": "TV", "keys": {"power": [0, 120], "volume up": [120, 96]}}}
+    assert session.get.call_args.args[0] == "https://wonderlabs.eu.api.switchbot.net/wonder/remote/v2/getremote"
+    assert "json" not in session.get.call_args.kwargs
+    session.get = MagicMock(return_value=_Response(200, {"statusCode": 100, "body": "x"}))
+    with pytest.raises(ApiError):
+        asyncio.run(account.hub_remotes(BLE.address))
+
+
 def _lock_entry() -> MagicMock:
     from homeassistant.config_entries import ConfigEntryState
 
