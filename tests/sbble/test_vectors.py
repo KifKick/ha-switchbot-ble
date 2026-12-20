@@ -2745,3 +2745,15 @@ def test_universal_remote_advertisement(service: str, battery: int) -> None:
     adv = _remote_adv(service, "aabbccddeeff 0000 ff 00")
     assert adv is not None and adv.model is Model.UNIVERSAL_REMOTE
     assert adv.data == {"battery": battery}
+
+
+@pytest.mark.parametrize(("service", "battery"), [
+    ("62 00 5a", 90),  # normal
+    ("42 00 d5", 85),  # pair mode
+    ("e2 00 3c", 60),  # encrypted: svc[0] bit 7
+    ("62 20 3c", 60),  # encrypted: svc[1] bit 5
+])
+def test_remote_advertisement(service: str, battery: int) -> None:
+    adv = _remote_adv(service)
+    assert adv is not None and adv.model is Model.REMOTE
+    assert adv.data == {"battery": battery}
