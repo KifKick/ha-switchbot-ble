@@ -771,8 +771,8 @@
    "entity_registry_enabled_default": true,
    "key": "motor_mode",
    "options": [
-    "standard",
-    "quiet"
+    "quiet",
+    "standard"
    ],
    "platform": "select",
    "translation_key": "motor_mode",
@@ -9596,8 +9596,8 @@
    "entity_registry_enabled_default": true,
    "key": "motor_mode",
    "options": [
-    "standard",
-    "quietdrift"
+    "quietdrift",
+    "standard"
    ],
    "platform": "select",
    "translation_key": "motor_mode",
