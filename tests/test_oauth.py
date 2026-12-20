@@ -502,7 +502,7 @@ def test_paired_keypads_asks_every_home() -> None:
 
 # --- infrared remotes stored on a Hub 2 ------------------------------------------------
 
-REMOTE_ID = "01-202612201234-5678901234"
+REMOTE_ID = "01-202612201234-56789012"
 
 
 def test_hub_remotes_keeps_this_hubs_stored_remotes() -> None:
@@ -527,6 +527,47 @@ def test_hub_remotes_keeps_this_hubs_stored_remotes() -> None:
     session.get = MagicMock(return_value=_Response(200, {"statusCode": 100, "body": "x"}))
     with pytest.raises(ApiError):
         asyncio.run(account.hub_remotes(BLE.address))
+
+
+def test_reconfigure_hub_reads_the_stored_remotes() -> None:
+    from homeassistant.config_entries import ConfigEntryState
+
+    remotes = {REMOTE_ID: {"name": "TV", "keys": {"power": [0, 120]}}}
+    entry = MagicMock(entry_id="h", title="Hub 2", state=ConfigEntryState.LOADED,
+                      data={"address": BLE.address, "sensor_type": "hub2"})
+    flow = _flow()
+    with (patch.object(flow, "_get_reconfigure_entry", return_value=entry),
+          patch.object(config_flow, "is_keypad", return_value=False)):
+        result = asyncio.run(flow.async_step_reconfigure())
+        assert result["type"] == "menu" and result["step_id"] == "reconfigure_hub"
+        account = MagicMock(spec=Account)
+        account.hub_remotes = AsyncMock(return_value=remotes)
+        result = asyncio.run(flow._async_import_keys(account))
+    assert result["reason"] == "remotes_read"
+    assert result["description_placeholders"] == {"name": "Hub 2", "remotes": "1"}
+    flow.hass.config_entries.async_update_entry.assert_called_once_with(
+        entry, data=entry.data | {"hub_remotes": remotes})
+    account.hub_remotes = AsyncMock(side_effect=ApiError("down"))
+    assert asyncio.run(_flow()._async_link_remotes(entry, account))["reason"] == "api_error"
+    # Hub 3 and Hub Mini Matter store no remotes
+    entry.data = {"address": BLE.address, "sensor_type": "hub3"}
+    with (patch.object(flow, "_get_reconfigure_entry", return_value=entry),
+          patch.object(config_flow, "is_keypad", return_value=False)):
+        assert asyncio.run(flow.async_step_reconfigure())["reason"] == "reconfigure_not_supported"
+
+
+def test_hub_key_from_the_account_also_takes_its_remotes() -> None:
+    """Best effort: the hub is added with its key when the remote list fails."""
+    remotes = {REMOTE_ID: {"name": "TV", "keys": {"power": [0, 120]}}}
+    for answer, stored in ((AsyncMock(return_value=remotes), remotes),
+                           (AsyncMock(side_effect=AccountConnectionError("down")), None)):
+        flow = _flow()
+        flow._adv = Advertisement(BLE.address, Model.HUB2, "Hub 2", {"encrypted": True}, -60, True, BLE)
+        account = MagicMock(spec=Account)
+        account.encryption_key = AsyncMock(return_value={"key_id": "01", "encryption_key": "00" * 16})
+        account.hub_remotes = answer
+        assert asyncio.run(flow._async_key(account))["key_id"] == "01"
+        assert flow._hub_remotes == stored
 
 
 def _lock_entry() -> MagicMock:

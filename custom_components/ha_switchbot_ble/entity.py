@@ -18,6 +18,7 @@ from homeassistant.components.bluetooth.passive_update_coordinator import (
 from homeassistant.components.button import ButtonEntityDescription
 from homeassistant.components.event import EventEntityDescription
 from homeassistant.components.number import NumberEntityDescription
+from homeassistant.components.remote import RemoteEntityDescription
 from homeassistant.components.select import SelectEntityDescription
 from homeassistant.components.sensor import SensorEntityDescription
 from homeassistant.components.switch import SwitchEntityDescription
@@ -257,6 +258,11 @@ class NumberDesc(NumberEntityDescription, SbDescription):
 @dataclass(frozen=True, kw_only=True)
 class TimeDesc(TimeEntityDescription, SbDescription):
     platform: ClassVar = Platform.TIME
+
+
+@dataclass(frozen=True, kw_only=True)
+class RemoteDesc(RemoteEntityDescription, SbDescription):
+    platform: ClassVar = Platform.REMOTE
 
 
 @dataclass(frozen=True, kw_only=True)

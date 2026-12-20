@@ -55,6 +55,8 @@ from custom_components.ha_switchbot_ble.sbble.devices.hubs.hub2 import (
     Hub2,
     parse_hub2,
     parse_screen_source,
+    parse_stored_remote,
+    remote_id_bytes,
 )
 from custom_components.ha_switchbot_ble.sbble.devices.hubs.hub3 import Hub3, parse_hub3
 from custom_components.ha_switchbot_ble.sbble.devices.hubs.hub_mini_matter import (
@@ -2869,6 +2871,45 @@ def test_hub2_write_limits() -> None:
     with pytest.raises(ValueError):
         run(hub.set_dnd(start="24:00"))
     assert sent(hub) == []
+
+
+# the account's form: the first byte, six, four (two digits each)
+REMOTE_ID = "01-202612201234-56789012"
+
+
+def test_hub2_remote_id_is_digit_pairs() -> None:
+    assert remote_id_bytes(REMOTE_ID) == bytes([1, 20, 26, 12, 20, 12, 34, 56, 78, 90, 12])
+    for bad in ("01-2026", "AB-202612201234-56789012", "01-202612201234-5678901234"):
+        with pytest.raises(OperationError):
+            remote_id_bytes(bad)
+
+
+@pytest.mark.parametrize(("reply", "state"), [
+    ("01 00 00 00 00 00 12 34", "stored"),
+    ("01 01 00 00 00 00 12 34", "damaged"),  # error bit: the app copies it again
+    ("01 00 00 00 00 00 00 00", "missing"),  # no length
+    ("01", "missing"),
+])
+def test_hub2_stored_remote_state(reply: str, state: str) -> None:
+    assert parse_stored_remote(bytes.fromhex(reply)) == state
+
+
+def test_hub2_sends_a_stored_key_after_asking_for_the_remote() -> None:
+    ident = remote_id_bytes(REMOTE_ID).hex()
+    hub = _hub2([bytes.fromhex("01 00 00 00 00 00 12 34"), b"\x01"])
+    run(hub.send_stored_key(REMOTE_ID, 0x0102A0, 0x0160))
+    assert sent(hub) == ["570f57080103" + ident, "570f560b" + ident + "0102a0" + "0160"]
+    # a remote the hub does not hold (or holds broken): nothing is sent
+    for reply, key in (("01 00 00 00 00 00 00 00", "remote_missing"),
+                       ("01 01 00 00 00 00 12 34", "remote_damaged")):
+        hub = _hub2([bytes.fromhex(reply)])
+        with pytest.raises(OperationError) as err:
+            run(hub.send_stored_key(REMOTE_ID, 0, 96))
+        assert err.value.key == key and len(sent(hub)) == 1
+    with pytest.raises(ValueError):
+        run(_hub2([]).send_stored_key(REMOTE_ID, 0, 0))
+    # never the delete frames
+    assert not any(c.startswith("570f560a") for c in sent(hub))
 
 
 @pytest.mark.parametrize(("offset", "frames"), [

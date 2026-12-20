@@ -12,7 +12,8 @@ from homeassistant.const import PERCENTAGE, Platform, UnitOfTemperature, UnitOfT
 from homeassistant.util import dt as dt_util
 
 from ..climate import SwitchBotClimateEntity
-from ..entity import ButtonDesc, NumberDesc, SensorDesc, TimeDesc
+from ..const import CONF_HUB_REMOTES
+from ..entity import ButtonDesc, NumberDesc, RemoteDesc, SensorDesc, TimeDesc
 from ..sbble import Model as M
 from ..sbble.devices.climate.radiator_thermostat import (
     CALIBRATION_RANGE,
@@ -171,6 +172,9 @@ HUB2 = (
                    available_fn=lambda data: data.get("auto_brightness") is False),
     setting_select("screen_source", SCREEN_SOURCES, lambda d, v: d.set_screen_source(v)),
     setting_switch("rounded_values", lambda d, v: d.set_rounded_values(v)),
+    # remotes the app stored on the hub, once read from the account (reconfigure)
+    RemoteDesc(key="stored_remotes", translation_key="stored_remotes",
+               add=lambda c: bool(c.config_entry.data.get(CONF_HUB_REMOTES))),
 )
 
 
@@ -261,3 +265,6 @@ SPECS = (
     ModelSpec("smart_thermostat_radiator", M.SMART_THERMOSTAT_RADIATOR, TRV,
               refresh=read_extra_settings, refresh_delay=90),
 )
+# hubs that send keys of the infrared remotes stored on them
+STORED_REMOTE_TYPES = frozenset(
+    s.type for s in SPECS if any(isinstance(item, RemoteDesc) for item in s.entities))

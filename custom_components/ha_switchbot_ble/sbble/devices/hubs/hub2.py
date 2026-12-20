@@ -11,6 +11,11 @@ Beyond ``SensorHub`` (docs/hubs.md, section 2; SwitchBot app 10.12, no hub teste
   ``00 01 {12 h} {style}`` the clock, else another meter (type + MAC, left to the app)
 * ``570F570C`` / ``570F560E {0|1}``: rounded values (Bluetooth firmware 10 and
   Wi-Fi firmware 9 on)
+* infrared remotes the app copied onto the hub (docs/hubs.md, section 6):
+  ``570F57 080103 {id}`` asks whether one is stored, ``570F56 0B {id} {start, 3 B}
+  {length, 2 B}`` sends one key's code from it. The id is the remote id from the
+  account, its digits read in pairs as decimal bytes (11 bytes). Deleting stored
+  remotes (``570F56 0A…``) is left to the app.
 """
 
 from __future__ import annotations
@@ -39,6 +44,9 @@ READ_ROUNDING = "570f570c"
 SET_PANEL_BRIGHTNESS = "570f5609"
 SET_SCREEN_SOURCE = "570f560c"
 SET_ROUNDING = "570f560e"
+READ_STORED_REMOTE = "570f57080103"
+SEND_STORED_KEY = "570f560b"
+REMOTE_ID_LENGTH = 11
 
 
 def parse_hub2(service: bytes | None, mfr: bytes | None) -> dict[str, Any]:
@@ -55,6 +63,22 @@ def parse_screen_source(r: bytes) -> dict[str, Any]:
     if r[1:3] == b"\x00\x01" and len(r) >= 5:
         return {"screen_source": "clock", "clock_12h": r[3], "clock_style": r[4]}
     return {"screen_source": "other_meter"}
+
+
+def remote_id_bytes(remote_id: str) -> bytes:
+    """``01-202612201234-56789012`` -> 11 bytes: the digits in pairs, each pair one byte."""
+    digits = remote_id.replace("-", "")
+    if len(digits) != 2 * REMOTE_ID_LENGTH or not digits.isdigit():
+        raise OperationError(f"remote id {remote_id!r} is not 22 digits")
+    return bytes(int(digits[i:i + 2]) for i in range(0, len(digits), 2))
+
+
+def parse_stored_remote(r: bytes) -> str:
+    """Reply to ``570F57 080103``: ``stored``, ``damaged`` (stored with its error bit set;
+    the app deletes and copies it again) or ``missing`` (no length)."""
+    if len(r) < 8 or not int.from_bytes(r[4:8], "big"):
+        return "missing"
+    return "damaged" if r[1] & 1 else "stored"
 
 
 @device("Hub 2", "v", "V")
@@ -113,3 +137,21 @@ class Hub2(SensorHub):
     async def set_rounded_values(self, enabled: bool) -> None:
         await self.command(f"{SET_ROUNDING}{int(enabled):02x}", "setting rounded values")
         self.merge({"rounded_values": enabled})
+
+    async def stored_remote(self, remote_id: str) -> str:
+        """Whether the hub holds this remote (``parse_stored_remote``)."""
+        reply = await self.command(f"{READ_STORED_REMOTE}{remote_id_bytes(remote_id).hex()}",
+                                   "reading a stored remote")
+        return parse_stored_remote(reply)
+
+    async def send_stored_key(self, remote_id: str, start: int, length: int) -> None:
+        """Send one key of a remote stored on the hub (start and length from the key map).
+
+        The hub is asked first: sending from a remote it does not hold (deleted, or the
+        copy broke off) would read whatever is stored at that address."""
+        if not (0 <= start < 1 << 24 and 0 < length < 1 << 16):
+            raise ValueError(f"key at {start}+{length} out of range")
+        if (state := await self.stored_remote(remote_id)) != "stored":
+            raise OperationError(f"{self.name}: remote {state} on the hub", key=f"remote_{state}")
+        await self.command(f"{SEND_STORED_KEY}{remote_id_bytes(remote_id).hex()}"
+                           f"{start:06x}{length:04x}", "sending a stored remote key", retry=0)

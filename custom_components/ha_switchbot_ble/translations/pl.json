@@ -17,7 +17,8 @@
             "no_url_available": "Brak dost\u0119pnego adresu URL. Skonfiguruj My Home Assistant lub zewn\u0119trzny adres tej instancji.",
             "user_rejected_authorize": "Logowanie zosta\u0142o odrzucone w SwitchBot.",
             "keys_imported": "Zaimportowano z aplikacji SwitchBot dla {name}: kody: {passcodes}, karty: {cards}, biometria: {biometrics}. Znajdziesz je w panelu SwitchBot. Je\u015bli wybrano zarz\u0105dzanie po\u015bwiadczeniami tej klawiatury w aplikacji, prze\u0142\u0105cz tam na Home Assistant, \u017ceby je zobaczy\u0107.",
-            "reconfigure_not_supported": "Po\u015bwiadczenia z aplikacji SwitchBot mo\u017ce zaimportowa\u0107 tylko skonfigurowana i dzia\u0142aj\u0105ca klawiatura."
+            "reconfigure_not_supported": "Po\u015bwiadczenia z aplikacji SwitchBot mo\u017ce zaimportowa\u0107 tylko skonfigurowana i dzia\u0142aj\u0105ca klawiatura.",
+            "remotes_read": "{name}: odczytano {remotes} zapisanych pilot\u00f3w z aplikacji SwitchBot. Przyciski wysy\u0142asz akcj\u0105 remote.send_command jego encji pilota."
         },
         "error": {
             "auth_failed": "Uwierzytelnianie nie powiod\u0142o si\u0119: {error_detail}",
@@ -126,6 +127,14 @@
                 "data_description": {
                     "username": "Nazwa u\u017cytkownika konta SwitchBot",
                     "password": "Has\u0142o konta SwitchBot"
+                }
+            },
+            "reconfigure_hub": {
+                "title": "Piloty zapisane w hubie (aplikacja SwitchBot)",
+                "description": "Odczytuje z konta SwitchBot piloty podczerwieni, kt\u00f3re aplikacja skopiowa\u0142a do {name} do pracy bez Wi-Fi, razem z ich przyciskami. Home Assistant wysy\u0142a wtedy te przyciski przez hub po Bluetooth. Powt\u00f3rz po skopiowaniu lub zmianie pilota w aplikacji. Zaloguj si\u0119 raz; ani token, ani has\u0142o nie s\u0105 zapisywane.",
+                "menu_options": {
+                    "import_keys_oauth": "Zaloguj przez SwitchBot (OAuth, zalecane)",
+                    "import_keys_auth": "Zaloguj e-mailem i has\u0142em"
                 }
             }
         }
@@ -1503,6 +1512,11 @@
             "dnd_end": {
                 "name": "Nie przeszkadza\u0107 do"
             }
+        },
+        "remote": {
+            "stored_remotes": {
+                "name": "Zapisane piloty"
+            }
         }
     },
     "exceptions": {
@@ -1532,6 +1546,18 @@
         },
         "screen_source_in_app": {
             "message": "Odczyt innego miernika na ekranie ustawia si\u0119 w aplikacji SwitchBot."
+        },
+        "remote_unknown": {
+            "message": "W tym hubie nie ma pilota {remote}. U\u017cyj nazwy z atrybutu remotes encji albo odczytaj piloty ponownie (ponowna konfiguracja)."
+        },
+        "remote_key_unknown": {
+            "message": "Pilot {remote} nie ma przycisku {key}."
+        },
+        "remote_missing": {
+            "message": "Hub nie ma (ju\u017c) tego pilota. Skopiuj go do huba ponownie w aplikacji SwitchBot i odczytaj piloty jeszcze raz (ponowna konfiguracja)."
+        },
+        "remote_damaged": {
+            "message": "Kopia tego pilota w hubie jest niepe\u0142na. Skopiuj go do huba ponownie w aplikacji SwitchBot."
         }
     },
     "options": {

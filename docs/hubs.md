@@ -40,12 +40,13 @@ Status of 2026-12-20: everything below was built from the app and tested only wi
 - Advertisement: temperature and humidity alert states, the unit shown on the hub, the encryption flag.
 - Hub 2 and Hub Mini Matter: the settings of section 2 / 3 (section 6 lists them), with encryption on newer firmware.
 - Hub 3: the settings of section 3 except the alerts.
+- Hub 2: the IR remotes the app stored on the hub (section 4), sent over Bluetooth with `remote.send_command`. The remote list and key maps come from the SwitchBot account (when the hub's key is fetched, or with Reconfigure).
 
 ### Not done
 - Alert settings are read only (which value alerts inside / outside the range, and the sound / light values, are open: section 8).
 - Hub 3 alerts (`570F7203`): the app reads them only through the cloud **(?)**.
 - Screen source "another meter" on Hub 2 (needs the other meter's MAC): shown, chosen in the app.
-- IR buttons stored on Hub 2 (section 4): need the remote list with key maps from the SwitchBot account; proposal pending.
+- Copying remotes onto the hub, and deleting them: left to the app.
 - Out of scope: Wi-Fi, firmware updates and the update window, Matter, reset, cloud-only features, Hub 3 button and dial programming, the other hubs (section 5).
 
 ## 1. Advertisement
@@ -158,17 +159,18 @@ A Hub 2 can keep IR remotes in its own flash, so that the app can send their but
 | Frame | Meaning | Reply |
 |---|---|---|
 | `570F57 0801 01` | number of stored remotes | `[1]` count |
-| `570F57 0801 02 {index}` | stored remote by index | `[1..11]` remote id, `[12]` bit 0 ready, `[15..18]` data length |
-| `570F57 0801 03 {id 11 B}` | stored remote by id | `[1]` bit 0 ready, `[4..7]` length (0 = not stored) |
+| `570F57 0801 02 {index}` | stored remote by index | `[1..11]` remote id, `[12]` bit 0 incomplete copy, `[15..18]` data length |
+| `570F57 0801 03 {id 11 B}` | stored remote by id | `[1]` bit 0 incomplete copy (the app deletes it and copies it again), `[4..7]` length (0 = not stored) |
 | `570F57 0802 {n}` | download progress | `[1]` % (255 = none) |
 | `570F57 0803` | free space | `[1..2]` × 4096 bytes |
 | `570F56 0A01 {id 11 B}` | delete one stored remote | |
 | `570F56 0A02` | delete all | |
 | `570F56 0B {id 11 B} {start 3 B} {length 2 B}` | send one IR button | |
 
-- Remote id: the cloud id with the dashes removed, read as two-digit **decimal** numbers, one per byte (and written back the same way).
-- `start` and `length` per button come from the remote's key map in the cloud record of the remote, not from the hub. So HA can send stored buttons only with the SwitchBot account (the cloud read of the remote list), and only for remotes the app has already stored on the hub.
+- Remote id: the cloud id (`01-202612201234-56789012`, made-up example) with the dashes removed, read as two-digit **decimal** numbers, one per byte (and written back the same way).
+- `start` and `length` per button come from the remote's key map in the cloud record of the remote (`key:start:length;…`), not from the hub. So HA can send stored buttons only with the SwitchBot account (the cloud read of the remote list), and only for remotes the app has already stored on the hub.
 - Raw IR codes are never sent over BLE: without the stored copy the app uses the cloud.
+- Cloud remote list: `GET wonder/remote/v2/getremote` (no body) answers every remote of the account: `remoteID`, `remoteName`, `type`, `parentHubMac`, `offLineCommandEnable` (stored on the hub for offline use), `keyMap`. The app offers storing only for remotes with a key map, whose type is not 9 or 15–27 **(?)** (which devices these types are is not known).
 
 ## 5. Other hubs
 
@@ -205,7 +207,7 @@ All settings are read after start-up and every 6 h (and with the refresh button)
 | Hub 3 units | `570F5703` / `570F5604` | selects `temperature_unit`, `humidity_unit` (% / g/m³) | written together in one byte |
 | Hub 3 calibration, do-not-disturb | as Hub 2 | panel, `dnd_*` | no clock sync: not in the app's Hub 3 page |
 | Hub 3 alerts | `570F7203` | | left out: the app reads them only through the cloud **(?)** |
-| IR buttons stored on Hub 2 (section 4) | | | not implemented |
+| IR remotes stored on Hub 2 (section 4) | account remote list; `570F57 080103` / `570F56 0B` | remote `stored_remotes`: `remote.send_command` with `device` = remote name (or id), `command` = key names; attribute `remotes` lists them | beta, not tested on a hub. Read from the account when the hub's key is fetched, or with Reconfigure (also for hubs without encryption). Each send asks the hub first whether it holds the remote complete; a missing or incomplete one is an error, never deleted. Key names are the key map's as the account gives them **(?)**: for the app's ready-made remotes they may be codes, not labels |
 
 ## 7. Dangerous commands (never send)
 
@@ -219,3 +221,4 @@ Wi-Fi set-up `570F01…` / `570F02…` / `570F03` / `570F0C…` / `570F10…`, f
 - Whether the account key endpoint returns a key for an encrypted Hub 2 / Hub Mini Matter.
 - Whether a Hub 3 answers the alert read `570F7303` over BLE.
 - Hub 3 motion in `[16]` (Bug 4).
+- Stored remotes: whether the key map's key names are readable for the app's ready-made remotes (or codes, with the labels elsewhere in the record), and which remote types 9 and 15–27 are.
