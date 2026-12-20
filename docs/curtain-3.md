@@ -72,7 +72,7 @@ All frames are plain (no encryption). "role" = which robot of a pair: `1` master
 | `5701 00` | Identify: shake the robot. | identify |
 | `5701 00 {s}` | Flash the LED for `s` seconds **(?)** (used by the Curtain 4 identify page). | identify |
 
-Motion mode values: **0 = performance ("fast")**, **1 = QuietDrift** (27 cm/min), **2 = Silent**, `0xFF` = use the stored default. The UI lists them as [Performance, Silent, QuietDrift] and swaps 1/2 when sending. The modes need firmware > 10 (both robots in a pair).
+Motion mode values: **0 = performance ("fast")**, **1 = QuietDrift** (27 cm/min), **2 = Silent**, `0xFF` = use the stored default. The app calls mode 0 "Standard" and lists them as [Standard, Silent, QuietDrift] and swaps 1/2 when sending. The modes need firmware > 10 (both robots in a pair).
 
 The app syncs the clock before it reads timers or opens the home page: `57000501 {UTC seconds, 8 bytes BE}` (only when the device was seen in a scan).
 

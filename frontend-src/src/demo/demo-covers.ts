@@ -70,7 +70,7 @@ const CHARGE: Record<string, Text> = {
   solar_idle: ["Solar panel, not charging", "Panel słoneczny, bez ładowania"],
 };
 const MODES: Record<string, Text> = {
-  performance: ["Performance", "Wydajny"], quietdrift: ["QuietDrift", "QuietDrift"], silent: ["Silent", "Cichy"], quiet: ["Quiet", "Cichy"],
+  performance: ["Standard", "Standardowy"], quietdrift: ["QuietDrift", "QuietDrift"], silent: ["Silent", "Cichy"], quiet: ["Quiet", "Cichy"],
 };
 const SPEED: Record<string, number> = { performance: 5, silent: 2.5, quiet: 2.5, quietdrift: 1 }; // % per 200 ms
 
